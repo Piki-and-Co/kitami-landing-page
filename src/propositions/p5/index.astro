@@ -1,0 +1,698 @@
+---
+/**
+ * Proposition 5 — « Carnet d'expédition » (papier, objets, lien).
+ *
+ * Thèse : Ki-tämi est un rituel familial autour de la table, pas une habitude d'écran.
+ * Public : parents inquiets des écrans (objection n°1), enseignants ; investisseurs en fin de carnet.
+ * Matière : papier crème à grain (SVG feTurbulence en data-URI, aucune requête), encre violet nuit,
+ * rose et jaune de la marque en surligneur et en washi-tape. Caveat Brush pour l'écriture à la main,
+ * Nunito pour le texte (terminaisons arrondies, cousines du logo ; Montserrat, géométrique, est plus froide).
+ *
+ * Faits : facts.ts uniquement. Texte nouveau : <Draft>. Inconnues : <Todo>.
+ */
+import '@fontsource-variable/nunito';
+import { Image, Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import PropositionLayout from '@/propositions/shared/PropositionLayout.astro';
+import Draft from '@/propositions/shared/Draft.astro';
+import Todo from '@/propositions/shared/Todo.astro';
+import VideoDialog from '@/propositions/shared/VideoDialog.astro';
+import {
+	brand, links, stats, partners, supports, gameFacts, reasons, pillars, cpsFamilies, cpsSix,
+	cpsImpact, screenGuidance, faq, videos, art, team, unknowns,
+} from '@/propositions/shared/facts';
+import { game, faqPage, videoObject } from '@/propositions/shared/seo';
+import { posterUrl, absoluteImageUrl } from '@/propositions/shared/media';
+
+const title = 'Jeu éducatif 4-10 ans : CPS et anglais en famille'; // proposé (Draft impossible dans <title>)
+const description = "Jeu vidéo, jeu de société et livret : Ki-tämi développe les compétences psychosociales des 4-10 ans en anglais, 10 à 12 min par semaine.";
+
+const sup = Object.fromEntries(supports.map((s) => [s.key, s]));
+
+const posters = await Promise.all(videos.map((_, i) => posterUrl(i)));
+const videoDescriptions = [brand.tagline, `${stats[2].value} ${stats[2].label}`];
+const videoLd = await Promise.all(videos.map(async (v, i) =>
+	videoObject(v, await absoluteImageUrl(v.poster, 1280, 'jpeg'), videoDescriptions[i])));
+
+const faqItems = faq.map(({ q, a }) => ({ q, a }));
+const jsonLd = [game(await absoluteImageUrl(art.hero, 1200, 'jpeg')), faqPage(faqItems), ...videoLd];
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const fmt = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// Logos à fond opaque (blanc ou couleur) : posés comme des autocollants ; les autres sont blancs sur transparent.
+const tilt = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5, -1, 3, -2];
+---
+<PropositionLayout n={5} title={title} description={description} jsonLd={jsonLd} scheme="light" themeColor="#f6efe1">
+	<div class="c5">
+		<header class="top">
+			<a class="top-logo" href="/propositions/5/" aria-label="Ki-tämi, accueil">
+				<Image src={brand.logo} alt="" width={150} widths={[150, 300]} sizes="9.5rem" loading="eager" />
+			</a>
+			<nav class="top-nav" aria-label="Sections">
+				<a href="#rituel"><Draft>Le rituel</Draft></a>
+				<a href="#ecrans"><Draft>Les écrans</Draft></a>
+				<a href="#boite"><Draft>Le jeu</Draft></a>
+				<a href="#enseignants"><Draft>Enseignants</Draft></a>
+				<a href="#investisseurs"><Draft>Investisseurs</Draft></a>
+				<a href={links.blog}><Draft>Le journal</Draft></a>
+			</nav>
+			<a class="btn btn--ink btn--small" href={links.newsletter}><Draft>Être prévenu</Draft></a>
+		</header>
+
+		<main id="contenu">
+			<!-- ============================================================ Hero : la table -->
+			<section class="hero" aria-labelledby="h1">
+				<div class="hero-text">
+					<p class="annot annot--pink"><Draft>Carnet d'expédition n°1</Draft></p>
+					<h1 id="h1">
+						<Draft>
+							<span class="h1-hand">Autour de la table,</span>
+							<span class="h1-main">le jeu qui fait grandir vos enfants de 4 à 10&nbsp;ans</span><span class="sr-only"> : </span>
+							<span class="h1-keys"><span class="hl hl--yellow">compétences psychosociales</span> &amp; <span class="hl hl--pink">anglais</span></span>
+						</Draft>
+					</h1>
+					<p class="lead">{brand.tagline}.</p>
+					<div class="cta-row">
+						<a class="btn btn--ink" href={links.newsletter}><Draft>Être prévenu du lancement</Draft></a>
+						<a class="btn btn--paper" href={links.crowdfunding} rel="noopener"><Draft>La campagne sur MyMoojo</Draft></a>
+					</div>
+					<p class="note">{gameFacts.whereToBuy}</p>
+				</div>
+
+				<div class="table" role="group" aria-label="Ce que contient Ki-tämi">
+					<figure class="obj obj--livret" style="--r:-3deg">
+						<Picture src={sup.livret.image} formats={['avif', 'webp']} fallbackFormat="webp" widths={[360, 560, 828]}
+							sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 40vw, 46vw"
+							alt="Le livret de l'adulte ouvert sur une table : une page d'histoire illustrée avec Ki-tämi et Doudou"
+							loading="eager" fetchpriority="high" />
+						<figcaption>{sup.livret.title}</figcaption>
+					</figure>
+					<figure class="obj obj--video" style="--r:4deg">
+						<Picture src={sup.video.image} formats={['avif', 'webp']} fallbackFormat="webp" widths={[300, 520, 774]}
+							sizes="(min-width: 64rem) 24vw, (min-width: 48rem) 32vw, 46vw"
+							alt="Le jeu vidéo Ki-tämi sur une tablette posée sur la table, à côté de cartes du jeu"
+							loading="eager" />
+						<figcaption>{sup.video.title}</figcaption>
+					</figure>
+					<figure class="obj obj--plateau" style="--r:2.5deg">
+						<Picture src={sup.plateau.image} formats={['avif', 'webp']} fallbackFormat="webp" widths={[300, 590]}
+							sizes="(min-width: 64rem) 24vw, (min-width: 48rem) 32vw, 46vw"
+							alt="Le jeu de plateau Ki-tämi : plateau, pions et cartes des personnages"
+							loading="eager" />
+						<figcaption>{sup.plateau.title}</figcaption>
+					</figure>
+					<figure class="obj obj--appli" style="--r:-5deg">
+						<Picture src={sup.appli.image} formats={['avif', 'webp']} fallbackFormat="webp" widths={[260, 623]}
+							sizes="(min-width: 64rem) 20vw, (min-width: 48rem) 28vw, 46vw"
+							alt="L'application compagnon sur un téléphone, ouverte sur les « Carnets d'expédition »"
+							loading="eager" />
+						<figcaption>{sup.appli.title}</figcaption>
+					</figure>
+				</div>
+			</section>
+
+			<!-- ============================================================ Le rituel de la semaine -->
+			<section id="rituel" class="wrap" aria-labelledby="rituel-t">
+				<div class="sheet sheet--lined">
+					<p class="annot"><Draft>Page 1</Draft></p>
+					<h2 id="rituel-t"><Draft>Le rituel de la semaine</Draft></h2>
+					<p class="intro"><Draft>Ki-tämi ne s'installe pas devant l'écran : il s'invite une fois par semaine, et le reste se joue autour de la table.</Draft></p>
+					<ol class="ritual">
+						<li>
+							<p class="ritual-big"><Draft>10 à 12 min</Draft></p>
+							<h3><Draft>Une partie de jeu vidéo, une fois par semaine</Draft></h3>
+							<p>{gameFacts.sessionVideo}</p>
+						</li>
+						<li>
+							<p class="ritual-big"><Draft>20 min max.</Draft></p>
+							<h3><Draft>Une partie de jeu de société, en famille</Draft></h3>
+							<p>{gameFacts.sessionBoard}</p>
+						</li>
+						<li>
+							<p class="ritual-big"><Draft>2 à 4 joueurs</Draft></p>
+							<h3><Draft>Seul, à deux, à la maison ou en classe</Draft></h3>
+							<p>{gameFacts.players} {gameFacts.solo}</p>
+						</li>
+					</ol>
+					<p class="margin-quote">{gameFacts.hybrid}</p>
+				</div>
+			</section>
+
+			<!-- ============================================================ Pourquoi 4-10 ans -->
+			<section class="wrap" aria-labelledby="pourquoi-t">
+				<h2 id="pourquoi-t" class="title-center"><Draft>Pourquoi entre 4 et 10 ans ?</Draft></h2>
+				<ol class="notes">
+					{reasons.map((r, i) => (
+						<li class="postit" style={`--r:${[-2, 1.5, -1][i]}deg`}>
+							<span class="postit-n" aria-hidden="true">{i + 1}</span>
+							<p>{r}</p>
+						</li>
+					))}
+				</ol>
+			</section>
+
+			<!-- ============================================================ Les écrans, parlons-en -->
+			<section id="ecrans" class="wrap" aria-labelledby="ecrans-t">
+				<div class="screens">
+					<div class="screens-text">
+						<p class="annot annot--pink"><Draft>La question que tout le monde se pose</Draft></p>
+						<h2 id="ecrans-t"><Draft>Les écrans, parlons-en</Draft></h2>
+						<p><Draft>Vous hésitez à mettre une tablette entre les mains de votre enfant ? Nous aussi, nous nous sommes posé la question. Voici les recommandations officielles, et la place que Ki-tämi laisse à l'écran.</Draft></p>
+						<p class="hl-para"><span class="hl hl--yellow">{screenGuidance.insight}</span></p>
+						<p>{pillars[2].text}</p>
+					</div>
+					<aside class="memo" aria-labelledby="memo-t">
+						<p id="memo-t" class="memo-title"><Draft>Les repères officiels</Draft></p>
+						<ul class="checks">
+							{screenGuidance.points.map((p) => <li>{p.replace(/,$/, '.')}</li>)}
+						</ul>
+						<p class="memo-src">Source&nbsp;: <a href={screenGuidance.source.href} rel="noopener" target="_blank">{screenGuidance.source.label}</a></p>
+						<p class="memo-foot"><Draft>Ki-tämi pour les 4-6 ans : 10 à 12 min d'écran, une fois par semaine.</Draft></p>
+					</aside>
+				</div>
+			</section>
+
+			<!-- ============================================================ Dans la boîte -->
+			<section id="boite" class="wrap" aria-labelledby="boite-t">
+				<p class="annot title-center"><Draft>Inventaire de l'expédition</Draft></p>
+				<h2 id="boite-t" class="title-center"><Draft>Ce qu'il y a dans la boîte</Draft></h2>
+				<p class="intro intro--center">{brand.gamePitch}</p>
+				<div class="box">
+					<article class="item" style="--r:-1.5deg">
+						<Image src={sup.video.image} alt="" widths={[360, 600]} sizes="(min-width: 48rem) 30vw, 90vw" loading="lazy" />
+						<h3>{sup.video.title}</h3>
+						<p>{sup.video.text}</p>
+					</article>
+					<article class="item" style="--r:1.5deg">
+						<Image src={sup.plateau.image} alt="" widths={[360, 590]} sizes="(min-width: 48rem) 30vw, 90vw" loading="lazy" />
+						<h3>{sup.plateau.title}</h3>
+						<p>{sup.plateau.text}</p>
+					</article>
+					<article class="item item--duo" style="--r:-1deg">
+						<div class="duo">
+							<Image src={sup.livret.image} alt="" widths={[300, 560]} sizes="(min-width: 48rem) 15vw, 45vw" loading="lazy" />
+							<Image src={sup.appli.image} alt="" widths={[300, 560]} sizes="(min-width: 48rem) 15vw, 45vw" loading="lazy" />
+						</div>
+						<h3>{sup.livret.title} <Draft>et</Draft> {sup.appli.title.toLowerCase()}</h3>
+						<p>{sup.livret.text}</p>
+					</article>
+				</div>
+				<p class="structure">{gameFacts.structure}</p>
+				<p class="title-center"><a class="link" href={links.jeu}><Draft>Découvrir le jeu en détail</Draft> →</a></p>
+			</section>
+
+			<!-- ============================================================ Méthode -->
+			<section class="wrap" aria-labelledby="methode-t">
+				<div class="sheet sheet--grid">
+					<p class="annot"><Draft>Page 2 — la méthode</Draft></p>
+					<h2 id="methode-t"><Draft>Une méthode issue de la recherche publique</Draft></h2>
+					<p class="intro">{brand.approachPitch}</p>
+					<ol class="pillars">
+						{pillars.map((p) => (
+							<li>
+								<h3><span class="pill-n" aria-hidden="true">{p.n}</span> {p.title}</h3>
+								<p>{p.text}</p>
+								{p.sources.length > 0 && (
+									<p class="cite">Sources&nbsp;: {p.sources.map((s, i) => <>{i > 0 && ' ; '}<a href={s.href} rel="noopener" target="_blank">{s.label}</a></>)}</p>
+								)}
+							</li>
+						))}
+					</ol>
+					<p><a class="link" href={links.approche}><Draft>Lire notre approche</Draft> →</a></p>
+				</div>
+			</section>
+
+			<!-- ============================================================ Ce que l'enfant apprend -->
+			<section class="wrap" aria-labelledby="cps-t">
+				<h2 id="cps-t" class="title-center"><Draft>Ce que l'enfant apprend</Draft></h2>
+				<p class="intro intro--center"><Draft>Ki-tämi travaille les compétences psychosociales (CPS) : les compétences humaines qui aident un enfant à se connaître, à gérer ses émotions et à vivre avec les autres.</Draft></p>
+				<div class="cps">
+					{cpsFamilies.map((f, i) => (
+						<article class="tab" style={`--tab:${['#ffe27a', '#ffb3d9', '#c9e7ff'][i]}`}>
+							<h3>{f.title}</h3>
+							<p>{f.text}</p>
+						</article>
+					))}
+				</div>
+				<div class="six">
+					<p class="annot"><Draft>Les six compétences du référentiel Santé publique France</Draft></p>
+					<ul>{cpsSix.map((c) => <li>{c}</li>)}</ul>
+				</div>
+				<p class="impact"><span class="hl hl--pink">{cpsImpact.text}</span></p>
+				<p class="cite cite--center">Sources&nbsp;: {cpsImpact.sources.map((s, i) => <>{i > 0 && ' ; '}<a href={s.href} rel="noopener" target="_blank">{s.label}</a></>)}</p>
+				<p class="intro intro--center small">{cpsImpact.nationalCause}</p>
+				<p class="title-center"><a class="link" href={links.cps}><Draft>Tout savoir sur les CPS</Draft> →</a></p>
+			</section>
+
+			<!-- ============================================================ Vidéos -->
+			<section class="wrap" aria-labelledby="video-t">
+				<h2 id="video-t" class="title-center"><Draft>Ki-tämi en vidéo</Draft></h2>
+				<div class="videos">
+					{videos.map((v, i) => (
+						<figure class="polaroid" style={`--r:${i ? 2 : -2}deg`}>
+							<a href={v.src} data-video-trigger data-video-label={v.label} data-video-poster={posters[i]}
+								data-video-width={v.width} data-video-height={v.height}>
+								<span class="polaroid-img">
+									<Image src={v.poster} alt="" widths={[360, 640]} sizes="(min-width: 48rem) 22rem, 80vw" loading="lazy" />
+									<span class="play" aria-hidden="true">
+										<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+									</span>
+								</span>
+								<span class="sr-only">Lire la vidéo :</span>
+								<span class="cap">{v.label}</span>
+							</a>
+						</figure>
+					))}
+				</div>
+				<Todo>{unknowns.videoMeta} (requis par Google pour le badge vidéo des VideoObject)</Todo>
+				<VideoDialog />
+			</section>
+
+			<!-- ============================================================ Preuves : la couverture intérieure -->
+			<section class="cover" aria-labelledby="preuves-t">
+				<div class="cover-in">
+					<Image src={art.sketches.kitami} alt="" width={260} class="cover-sketch" loading="lazy" />
+					<p class="annot annot--yellow"><Draft>Glissé dans la couverture</Draft></p>
+					<h2 id="preuves-t"><Draft>Ils nous accompagnent</Draft></h2>
+					<dl class="stats">
+						{stats.map((s) => (
+							<div><dt>{s.value}</dt><dd>{s.label}</dd></div>
+						))}
+					</dl>
+					<ul class="stickers" aria-label="Partenaires">
+						{partners.map((p, i) => (
+							<li style={`--r:${tilt[i % tilt.length]}deg`}>
+								<Image src={p.logo} alt={p.name} height={72} widths={[160, 320]} sizes="10rem" loading="lazy" />
+							</li>
+						))}
+					</ul>
+					<p class="cover-link"><a href={links.studio}><Draft>Rencontrer l'équipe Piki &amp; Co</Draft> →</a></p>
+				</div>
+			</section>
+
+			<!-- ============================================================ Enseignants + investisseurs -->
+			<section class="wrap duo-sections">
+				<article id="enseignants" class="card card--teach" aria-labelledby="teach-t">
+					<p class="annot annot--pink"><Draft>Pour la classe</Draft></p>
+					<h2 id="teach-t"><Draft>Enseignants et professionnels de l'enfance</Draft></h2>
+					<p>{gameFacts.solo}</p>
+					<p>{gameFacts.difference}</p>
+					<p><a class="link" href="/propositions/blog/methode-pedagogique-ki-tami/"><Draft>La méthode et l'Observatoire des CPS</Draft> →</a></p>
+					<Todo>{unknowns.schoolContact}</Todo>
+				</article>
+				<article id="investisseurs" class="card card--invest" aria-labelledby="invest-t">
+					<p class="annot annot--yellow"><Draft>Pour les investisseurs</Draft></p>
+					<h2 id="invest-t"><Draft>Une deeptech issue de la recherche publique</Draft></h2>
+					<ul class="facts-list">
+						<li>{stats[3].value} — {stats[3].label}</li>
+						<li>{partners[3].name}</li>
+						<li>{stats[2].value} — {stats[2].label}</li>
+						<li>{stats[0].value} {stats[0].label}</li>
+						<li><Draft>Une équipe de {team.length} personnes : recherche, pédagogie, game design, illustration, technique.</Draft></li>
+					</ul>
+					<Todo>{unknowns.raised}</Todo>
+					<Todo>{unknowns.investorContact}</Todo>
+					<p><a class="link link--light" href={links.studio}><Draft>Le studio et l'équipe</Draft> →</a></p>
+				</article>
+			</section>
+
+			<!-- ============================================================ FAQ -->
+			<section class="wrap" aria-labelledby="faq-t">
+				<div class="sheet sheet--lined sheet--faq">
+					<h2 id="faq-t">Questions fréquentes</h2>
+					{faqItems.map((f) => (
+						<details>
+							<summary>{f.q}</summary>
+							<p>{f.a}</p>
+						</details>
+					))}
+				</div>
+			</section>
+
+			<!-- ============================================================ Journal -->
+			<section class="wrap" aria-labelledby="journal-t">
+				<h2 id="journal-t" class="title-center">Le journal</h2>
+				<p class="intro intro--center"><Draft>Des réponses claires et sourcées pour les parents et les enseignants.</Draft></p>
+				<ul class="fiches">
+					{posts.map((p, i) => (
+						<li style={`--r:${[-1.5, 1, -0.5][i % 3]}deg`}>
+							<a href={`/propositions/blog/${p.id}/`}>
+								<span class="fiche-tag">{p.data.tags[0]}</span>
+								<h3>{p.data.title}</h3>
+								<time datetime={p.data.pubDate.toISOString()}>{fmt(p.data.pubDate)}</time>
+							</a>
+						</li>
+					))}
+				</ul>
+				<p class="title-center"><a class="link" href={links.blog}><Draft>Tous les articles</Draft> →</a></p>
+			</section>
+
+			<!-- ============================================================ Dernier appel -->
+			<section class="wrap" aria-labelledby="final-t">
+				<div class="final">
+					<h2 id="final-t">{brand.ctaTitle}</h2>
+					<p>{gameFacts.whereToBuy}</p>
+					<Todo>{unknowns.campaign}</Todo>
+					<a class="btn btn--yellow" href={links.newsletter}>{brand.ctaLabel}</a>
+				</div>
+			</section>
+		</main>
+
+		<footer class="foot">
+			<div class="foot-in">
+				<a href={links.studio} class="foot-studio" aria-label="Piki & Co, le studio">
+					<Image src={brand.studioLogo} alt="" width={110} widths={[110, 220]} sizes="7rem" loading="lazy" />
+				</a>
+				<nav aria-label="Pages">
+					<ul>
+						<li><a href={links.cps}>Les CPS</a></li>
+						<li><a href={links.approche}>Notre approche</a></li>
+						<li><a href={links.jeu}>Le jeu</a></li>
+						<li><a href={links.studio}>Le studio</a></li>
+						<li><a href={links.blog}>Le journal</a></li>
+					</ul>
+				</nav>
+				<nav aria-label="Réseaux sociaux">
+					<ul>{links.socials.map((s) => <li><a href={s.href} rel="noopener" target="_blank">{s.name}</a></li>)}</ul>
+				</nav>
+				<p class="foot-legal">© {new Date().getFullYear()} Piki&nbsp;&amp;&nbsp;Co · <a href={links.legal.mentions}>Mentions légales</a> · <a href={links.legal.privacy}>Confidentialité</a> · <a href={links.legal.cookies}>Cookies</a></p>
+			</div>
+		</footer>
+	</div>
+</PropositionLayout>
+
+<style>
+	@font-face {
+		font-family: 'Caveat Brush';
+		src: url('/assets/fonts/caveatbrush-regular.woff2') format('woff2');
+		font-display: swap;
+	}
+
+	/* ------------------------------------------------------------ Tokens */
+	.c5 {
+		--paper: #f6efe1;
+		--sheet: #fffdf7;
+		--ink: #2a0f3d;
+		--ink-soft: #5a3b6e;
+		--berry: #9c1f5f;
+		--pink: #ffb3d9;
+		--yellow: #ffe27a;
+		--night: #2a0f3d;
+		--night-text: #fbf4ff;
+		--night-soft: #dccbe8;
+		--gold: #ffd84d;
+		--hand: 'Caveat Brush', 'Comic Sans MS', cursive;
+		--text: 'Nunito Variable', system-ui, sans-serif;
+		--shadow: 0 1px 1px rgb(60 30 10 / 0.08), 0 12px 28px -14px rgb(60 30 10 / 0.45);
+		--gutter: 1rem;
+		--vd-border: 10px solid #fffdf7;
+		--vd-radius: 4px;
+		--vd-backdrop: rgb(42 15 61 / 0.88);
+		--vd-focus: #ffd84d;
+		color: var(--ink);
+		font-family: var(--text);
+		font-size: 1.0625rem;
+		line-height: 1.6;
+	}
+	:global(body) {
+		background-color: #f6efe1;
+		/* Grain de papier : bruit SVG en data-URI (aucune requête), très léger. */
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	}
+	@media (min-width: 48rem) { .c5 { --gutter: 1.5rem; } }
+
+	.c5 :where(a):focus-visible, .c5 summary:focus-visible { outline: 3px solid var(--berry); outline-offset: 3px; border-radius: 4px; }
+	.cover :where(a):focus-visible, .card--invest :where(a):focus-visible { outline-color: var(--gold); }
+
+	/* ------------------------------------------------------------ Type */
+	h1, h2 { font-family: var(--hand); font-weight: 400; line-height: 1.05; letter-spacing: 0.01em; text-wrap: balance; }
+	h2 { font-size: clamp(2.3rem, 6vw, 3.4rem); }
+	h3 { font-size: 1.2rem; line-height: 1.3; font-weight: 800; }
+	.annot { font-family: var(--hand); font-size: 1.4rem; line-height: 1.2; color: var(--ink-soft); }
+	.annot--pink { color: var(--berry); }
+	.annot--yellow { color: var(--gold); }
+	.title-center { text-align: center; }
+	.intro { max-width: 40rem; margin-top: 0.75rem; color: var(--ink-soft); }
+	.intro--center { margin-inline: auto; text-align: center; }
+	.small { font-size: 0.95rem; }
+	.hl { padding-inline: 0.15em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+	.hl--yellow { background: linear-gradient(transparent 45%, var(--yellow) 45%, var(--yellow) 92%, transparent 92%); }
+	.hl--pink { background: linear-gradient(transparent 45%, var(--pink) 45%, var(--pink) 92%, transparent 92%); }
+	.link { color: var(--berry); font-weight: 800; text-underline-offset: 0.2em; }
+	.link--light { color: var(--gold); }
+	.cite { margin-top: 0.5rem; font-size: 0.85rem; color: var(--ink-soft); }
+	.cite a { color: inherit; }
+	.cite--center { text-align: center; }
+
+	/* ------------------------------------------------------------ Buttons */
+	.btn {
+		display: inline-flex; align-items: center; justify-content: center; min-height: 3rem;
+		padding: 0.75rem 1.4rem; border-radius: 999px; font-weight: 800; text-decoration: none;
+		transition: transform 0.18s ease, box-shadow 0.18s ease;
+	}
+	.btn:hover { transform: translateY(-2px) rotate(-0.5deg); }
+	.btn--ink { background: var(--ink); color: var(--sheet); box-shadow: 0 4px 0 #12051c; }
+	.btn--paper { background: var(--sheet); color: var(--ink); border: 2px solid var(--ink); }
+	.btn--yellow { background: var(--yellow); color: var(--ink); box-shadow: 0 4px 0 #b8941a; font-size: 1.1rem; }
+	.btn--small { min-height: 2.75rem; padding: 0.5rem 1rem; font-size: 0.95rem; }
+
+	/* ------------------------------------------------------------ Header */
+	.top {
+		display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+		max-width: 76rem; margin: 0 auto; padding: 0.75rem var(--gutter);
+	}
+	.top-logo img { width: 7.5rem; height: auto; }
+	.top-nav { display: none; }
+	@media (min-width: 64rem) {
+		.top-nav { display: flex; gap: 0.25rem; }
+		.top-nav a {
+			display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.75rem;
+			color: var(--ink); font-weight: 700; text-decoration: none; border-radius: 999px;
+		}
+		.top-nav a:hover { background: rgb(42 15 61 / 0.07); }
+	}
+
+	/* ------------------------------------------------------------ Hero */
+	.hero {
+		display: grid; gap: 2.5rem; align-items: center;
+		max-width: 76rem; margin: 0 auto; padding: 1.5rem var(--gutter) 3rem;
+	}
+	.hero-text { max-width: 36rem; }
+	h1 { margin-top: 0.5rem; }
+	.h1-hand { display: block; font-size: clamp(2.1rem, 7vw, 3.2rem); color: var(--berry); transform: rotate(-2deg); transform-origin: left; }
+	.h1-main { display: block; margin-top: 0.4rem; font-size: clamp(2.6rem, 9vw, 4.3rem); }
+	.h1-keys { display: block; margin-top: 0.6rem; font-family: var(--text); font-size: clamp(1.15rem, 3.5vw, 1.45rem); font-weight: 800; line-height: 1.5; letter-spacing: 0; }
+	.lead { margin-top: 1.25rem; font-size: 1.1rem; color: var(--ink-soft); }
+	.cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+	.note { margin-top: 1rem; font-size: 0.9rem; color: var(--ink-soft); }
+
+	/* La table : 2×2 sur mobile, objets posés en vrac dès 48rem. */
+	.table { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 0.9rem; padding: 0.75rem 0.25rem; }
+	.obj {
+		position: relative; margin: 0; padding: 0.45rem 0.45rem 0.3rem; background: var(--sheet);
+		box-shadow: var(--shadow); transform: rotate(var(--r)); transition: transform 0.25s ease, box-shadow 0.25s ease;
+	}
+	.obj :global(img) { width: 100%; height: auto; }
+	.obj figcaption { padding-top: 0.25rem; font-family: var(--hand); font-size: 1.15rem; line-height: 1.15; text-align: center; color: var(--ink); }
+	.obj:hover { transform: translateY(-6px) rotate(var(--r)); box-shadow: 0 1px 1px rgb(60 30 10 / 0.08), 0 24px 40px -18px rgb(60 30 10 / 0.5); z-index: 5; }
+	/* Washi-tape */
+	.obj::before {
+		content: ''; position: absolute; top: -0.7rem; left: 50%; width: 4.5rem; height: 1.3rem;
+		transform: translateX(-50%) rotate(-5deg); background: rgb(255 179 217 / 0.8);
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+	}
+	.obj--video::before, .obj--appli::before { background: rgb(255 226 122 / 0.85); transform: translateX(-50%) rotate(4deg); }
+	@media (min-width: 48rem) {
+		.hero { grid-template-columns: 1fr 1.1fr; padding-top: 2.5rem; }
+		.table { display: block; position: relative; aspect-ratio: 1 / 0.95; padding: 0; }
+		.obj { position: absolute; }
+		.obj--livret  { left: 3%;  top: 8%;  width: 60%; z-index: 2; }
+		.obj--video   { right: 1%; top: 0;   width: 46%; z-index: 1; }
+		.obj--plateau { left: 0;   bottom: 3%; width: 47%; z-index: 3; }
+		.obj--appli   { right: 4%; bottom: 0; width: 40%; z-index: 4; }
+	}
+
+	/* ------------------------------------------------------------ Sections */
+	.wrap { max-width: 72rem; margin: 0 auto; padding: 3rem var(--gutter); }
+	.sheet {
+		position: relative; padding: 2rem 1.25rem 2rem 1.5rem; background-color: var(--sheet);
+		box-shadow: var(--shadow); border-radius: 3px;
+	}
+	.sheet--lined {
+		background-image:
+			linear-gradient(90deg, transparent 0.95rem, rgb(226 69 143 / 0.35) 0.95rem, rgb(226 69 143 / 0.35) calc(0.95rem + 1px), transparent calc(0.95rem + 1px)),
+			repeating-linear-gradient(transparent 0 calc(1.9rem - 1px), rgb(90 140 200 / 0.18) calc(1.9rem - 1px) 1.9rem);
+	}
+	.sheet--grid {
+		background-image:
+			linear-gradient(rgb(90 140 200 / 0.12) 1px, transparent 1px),
+			linear-gradient(90deg, rgb(90 140 200 / 0.12) 1px, transparent 1px);
+		background-size: 1.25rem 1.25rem;
+	}
+	@media (min-width: 48rem) { .sheet { padding: 3rem 3rem 3rem 4rem; } .sheet--lined { background-position: 1.5rem 0, 0 0; } }
+
+	/* Rituel */
+	.ritual { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 1.75rem; }
+	.ritual li { display: grid; gap: 0.35rem; }
+	.ritual-big { font-family: var(--hand); font-size: 2.6rem; line-height: 1; color: var(--berry); }
+	.ritual p:not(.ritual-big) { color: var(--ink-soft); }
+	@media (min-width: 56rem) { .ritual { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
+	.margin-quote {
+		margin: 2.25rem 0 0; padding: 1rem 1.25rem; border-left: 4px solid var(--yellow);
+		background: rgb(255 226 122 / 0.22); font-weight: 600;
+	}
+
+	/* Post-its */
+	.notes { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 1.5rem; }
+	@media (min-width: 48rem) { .notes { grid-template-columns: repeat(3, 1fr); } }
+	.postit {
+		position: relative; padding: 1.5rem 1.25rem 1.75rem; background: var(--yellow);
+		box-shadow: var(--shadow); transform: rotate(var(--r)); font-weight: 600;
+	}
+	.postit:nth-child(2) { background: var(--pink); }
+	.postit:nth-child(3) { background: #c9e7ff; }
+	.postit-n { display: block; font-family: var(--hand); font-size: 2.4rem; line-height: 1; margin-bottom: 0.5rem; }
+
+	/* Écrans */
+	.screens { display: grid; gap: 2rem; align-items: start; }
+	@media (min-width: 56rem) { .screens { grid-template-columns: 1.2fr 1fr; gap: 3rem; } }
+	.screens-text > * + * { margin-top: 1rem; }
+	.screens-text p { color: var(--ink-soft); }
+	.screens-text .hl-para { color: var(--ink); font-size: 1.15rem; font-weight: 700; line-height: 1.7; }
+	.memo {
+		position: relative; padding: 2rem 1.5rem 1.5rem; background: var(--sheet);
+		box-shadow: var(--shadow); transform: rotate(1.5deg); border-top: 2.25rem solid var(--yellow);
+	}
+	.memo-title { position: absolute; top: -1.9rem; left: 1.5rem; font-family: var(--hand); font-size: 1.5rem; }
+	.checks { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+	.checks li { position: relative; padding-left: 2rem; font-weight: 700; }
+	.checks li::before { content: '✓'; position: absolute; left: 0; top: -0.1rem; font-family: var(--hand); font-size: 1.6rem; line-height: 1; color: var(--berry); }
+	.memo-src { margin-top: 1.25rem; font-size: 0.85rem; color: var(--ink-soft); }
+	.memo-src a { color: inherit; }
+	.memo-foot { margin-top: 1rem; padding-top: 1rem; border-top: 2px dashed rgb(42 15 61 / 0.2); font-family: var(--hand); font-size: 1.4rem; line-height: 1.25; color: var(--berry); }
+
+	/* Boîte */
+	.box { display: grid; gap: 1.75rem; margin-top: 2.5rem; }
+	@media (min-width: 48rem) { .box { grid-template-columns: repeat(3, 1fr); } }
+	.item { padding: 0.6rem 0.6rem 1.25rem; background: var(--sheet); box-shadow: var(--shadow); transform: rotate(var(--r)); transition: transform 0.25s ease; }
+	.item:hover { transform: translateY(-5px) rotate(var(--r)); }
+	.item :global(img) { width: 100%; height: auto; }
+	.item h3 { margin: 1rem 0.5rem 0.4rem; }
+	.item p { margin: 0 0.5rem; color: var(--ink-soft); font-size: 0.98rem; }
+	.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+	.structure { max-width: 46rem; margin: 2.5rem auto 1.25rem; text-align: center; color: var(--ink-soft); }
+
+	/* Méthode */
+	.pillars { list-style: none; padding: 0; margin: 2rem 0; display: grid; gap: 2rem; }
+	@media (min-width: 56rem) { .pillars { grid-template-columns: repeat(3, 1fr); } }
+	.pillars h3 { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+	.pill-n {
+		display: inline-grid; place-items: center; flex: none; width: 2.4rem; height: 2.4rem; border: 2px solid var(--ink);
+		border-radius: 50% 45% 55% 48%; font-family: var(--hand); font-size: 1.5rem; font-weight: 400;
+	}
+	.pillars p { color: var(--ink-soft); }
+
+	/* CPS */
+	.cps { display: grid; gap: 1.25rem; margin-top: 2.5rem; }
+	@media (min-width: 48rem) { .cps { grid-template-columns: repeat(3, 1fr); } }
+	.tab { position: relative; padding: 2rem 1.25rem 1.5rem; background: var(--sheet); box-shadow: var(--shadow); border-radius: 3px; }
+	.tab::before { content: ''; position: absolute; top: -0.9rem; left: 1.25rem; width: 5rem; height: 1.6rem; border-radius: 6px 6px 0 0; background: var(--tab); }
+	.tab p { margin-top: 0.5rem; color: var(--ink-soft); }
+	.six { max-width: 46rem; margin: 2.5rem auto 0; text-align: center; }
+	.six ul { list-style: none; padding: 0; margin-top: 0.75rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+	.six li { padding: 0.45rem 0.9rem; border: 2px solid var(--ink); border-radius: 1.2rem; background: var(--sheet); font-weight: 700; font-size: 0.95rem; }
+	.impact { max-width: 46rem; margin: 2.5rem auto 0; text-align: center; font-size: 1.2rem; font-weight: 800; line-height: 1.7; }
+
+	/* Vidéos */
+	.videos { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.25rem; margin-top: 2.5rem; }
+	.polaroid { width: min(100%, 22rem); margin: 0; transform: rotate(var(--r)); transition: transform 0.25s ease; }
+	.polaroid:hover { transform: translateY(-6px) rotate(var(--r)); }
+	.polaroid a { display: block; padding: 0.75rem 0.75rem 0.5rem; background: var(--sheet); box-shadow: var(--shadow); color: var(--ink); text-decoration: none; }
+	.polaroid-img { position: relative; display: grid; place-items: center; aspect-ratio: 1; background: var(--night); overflow: hidden; }
+	.polaroid-img :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+	.play { position: relative; display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 999px; background: var(--yellow); color: var(--ink); box-shadow: 0 6px 18px rgb(0 0 0 / 0.35); transition: transform 0.2s; }
+	.polaroid a:hover .play, .polaroid a:focus-visible .play { transform: scale(1.1); }
+	.polaroid .cap { display: block;  padding-top: 0.5rem; font-family: var(--hand); font-size: 1.5rem; text-align: center; }
+	.videos + :global(.todo-maintainer) { margin-inline: auto; }
+
+	/* Couverture intérieure (preuves) */
+	.cover { margin: 2rem 0; padding: 4rem var(--gutter); background: var(--night); color: var(--night-text); position: relative; overflow: hidden; }
+	.cover::before { /* reliure */
+		content: ''; position: absolute; inset: 0 auto 0 0; width: 0.75rem;
+		background: repeating-linear-gradient(transparent 0 1.1rem, rgb(255 255 255 / 0.18) 1.1rem 1.6rem);
+	}
+	.cover-in { position: relative; max-width: 72rem; margin: 0 auto; text-align: center; }
+	.cover-sketch { position: absolute; right: -1rem; top: -2rem; width: 9rem; opacity: 0.55; pointer-events: none; }
+	@media (min-width: 48rem) { .cover-sketch { width: 13rem; right: 0; } }
+	.cover h2 { margin-top: 0.25rem; }
+	.stats { display: grid; gap: 1rem; margin: 2.5rem 0 0; text-align: left; }
+	@media (min-width: 40rem) { .stats { grid-template-columns: repeat(2, 1fr); } }
+	@media (min-width: 64rem) { .stats { grid-template-columns: repeat(4, 1fr); } }
+	.stats div { padding: 1.25rem; border: 1px dashed rgb(255 255 255 / 0.35); border-radius: 6px; }
+	.stats dt { font-family: var(--hand); font-size: 1.9rem; line-height: 1.1; color: var(--gold); }
+	.stats dd { margin: 0.35rem 0 0; color: var(--night-soft); font-size: 0.95rem; }
+	.stickers { list-style: none; padding: 0; margin-top: 3rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.25rem 1.75rem; }
+	.stickers li { transform: rotate(var(--r)); }
+	.stickers :global(img) { height: 3.25rem; width: auto; max-width: 9.5rem; object-fit: contain; border-radius: 6px; }
+	@media (min-width: 48rem) { .stickers :global(img) { height: 4.25rem; max-width: 12rem; } }
+	.cover-link { margin-top: 2.5rem; }
+	.cover-link a { color: var(--gold); font-weight: 800; }
+
+	/* Enseignants / investisseurs */
+	.duo-sections { display: grid; gap: 1.75rem; }
+	@media (min-width: 56rem) { .duo-sections { grid-template-columns: 1fr 1fr; } }
+	.card { padding: 2rem 1.5rem; box-shadow: var(--shadow); border-radius: 3px; }
+	.card h2 { font-size: clamp(2rem, 5vw, 2.7rem); margin: 0.25rem 0 1rem; }
+	.card p + p { margin-top: 0.75rem; }
+	.card--teach { background: var(--sheet); }
+	.card--teach p:not(.annot) { color: var(--ink-soft); }
+	.card--invest { background: var(--night); color: var(--night-text); }
+	.facts-list { padding-left: 1.2rem; display: grid; gap: 0.5rem; margin-bottom: 1rem; color: var(--night-soft); }
+	.card--invest :global(.todo-maintainer) { border-color: #e6b800; }
+
+	/* FAQ */
+	.sheet--faq h2 { margin-bottom: 1.25rem; }
+	details { padding: 0.35rem 0; border-bottom: 1px dashed rgb(42 15 61 / 0.2); }
+	summary { display: flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 0; font-weight: 800; cursor: pointer; list-style: none; }
+	summary::-webkit-details-marker { display: none; }
+	summary::before { content: '+'; flex: none; width: 1.75rem; font-family: var(--hand); font-size: 1.6rem; color: var(--berry); }
+	details[open] summary::before { content: '–'; }
+	details p { padding: 0 0 0.9rem 1.75rem; color: var(--ink-soft); }
+
+	/* Journal : fiches bristol */
+	.fiches { list-style: none; padding: 0; margin: 2rem 0 1.5rem; display: grid; gap: 1.5rem; }
+	@media (min-width: 48rem) { .fiches { grid-template-columns: repeat(3, 1fr); } }
+	.fiches li { transform: rotate(var(--r)); transition: transform 0.25s ease; }
+	.fiches li:hover { transform: translateY(-5px) rotate(var(--r)); }
+	.fiches a {
+		display: flex; flex-direction: column; gap: 0.6rem; height: 100%; padding: 1.25rem 1.25rem 1.1rem;
+		background-color: var(--sheet); color: var(--ink); text-decoration: none; box-shadow: var(--shadow);
+		border-top: 3px solid #e2458f;
+		background-image: repeating-linear-gradient(transparent 0 calc(1.6rem - 1px), rgb(90 140 200 / 0.16) calc(1.6rem - 1px) 1.6rem);
+		background-position: 0 2.6rem;
+	}
+	.fiche-tag { align-self: flex-start; padding: 0.1rem 0.55rem; background: var(--yellow); font-size: 0.78rem; font-weight: 800; }
+	.fiches h3 { font-size: 1.08rem; flex: 1; }
+	.fiches time { font-size: 0.85rem; color: var(--ink-soft); }
+
+	/* Dernier appel */
+	.final {
+		padding: 3rem 1.5rem; text-align: center; background: var(--night); color: var(--night-text);
+		box-shadow: var(--shadow); border-radius: 3px;
+	}
+	.final p { max-width: 36rem; margin: 1rem auto 0; color: var(--night-soft); }
+	.final :global(.todo-maintainer) { margin-inline: auto; }
+	.final .btn { margin-top: 1.25rem; }
+	.final .btn:focus-visible { outline-color: var(--gold); }
+
+	/* Pied de page */
+	.foot { margin-top: 2rem; padding: 2.5rem var(--gutter) 6rem; border-top: 2px dashed rgb(42 15 61 / 0.2); }
+	.foot-in { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; justify-items: center; text-align: center; }
+	.foot-studio img { width: 7rem; height: auto; }
+	.foot ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 0.5rem; }
+	.foot ul a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.6rem; color: var(--ink); font-weight: 700; }
+	.foot-legal { font-size: 0.9rem; color: var(--ink-soft); }
+	.foot-legal a { color: inherit; }
+</style>

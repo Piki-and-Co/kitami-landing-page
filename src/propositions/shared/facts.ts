@@ -113,19 +113,24 @@ export const stats = [
 	{ value: 'DeepTech', label: "Label décerné en 2025 par la Banque Pour L'Innovation (BPI)" },
 ] as const;
 
-// piki-and-co.astro, partenaires (alt d'origine). Logos fournis en blanc sauf Unistra (fond blanc) et CNRS.
-export const partners: Array<{ name: string; logo: ImageMetadata; kind: 'recherche' | 'financement' | 'écosystème' }> = [
-	{ name: 'Centre National de la Recherche Scientifique (CNRS)', logo: logoCnrs, kind: 'recherche' },
-	{ name: 'Université de Strasbourg', logo: logoUnistra, kind: 'recherche' },
-	{ name: "SATT Conectus d'Alsace", logo: logoConectus, kind: 'recherche' },
-	{ name: 'Financé par le programme France 2030', logo: logoFrance2030, kind: 'financement' },
-	{ name: 'Label Les DeepTech française', logo: logoDeeptech, kind: 'financement' },
-	{ name: 'Concours Tango & Scan, lauréats 2026', logo: logoTangoScan, kind: 'financement' },
-	{ name: 'SEMIA Quest for Change', logo: logoSemia, kind: 'écosystème' },
-	{ name: 'La French Tech Est', logo: logoFrenchTech, kind: 'écosystème' },
-	{ name: 'Biovalley France', logo: logoBiovalley, kind: 'écosystème' },
-	{ name: 'Eurométropole de Strasbourg', logo: logoEms, kind: 'écosystème' },
-	{ name: 'Association Accro', logo: logoAccro, kind: 'écosystème' },
+// piki-and-co.astro, partenaires (alt d'origine).
+// `surface` = fond sur lequel le fichier fourni se lit (mesuré avec ImageMagick le 2026-11-13 ; corrige un
+// commentaire précédent qui les disait presque tous blancs) :
+//   'dark'  logo clair sur fond transparent : France 2030, DeepTech, French Tech Est, Eurométropole, Biovalley, Unistra
+//   'own'   fichier opaque avec son propre fond : Conectus et SEMIA (blanc), Tango & Scan (bleu), Accro (noir)
+//   'light' logo foncé sur fond transparent : CNRS (disque bleu marine)
+export const partners: Array<{ name: string; logo: ImageMetadata; kind: 'recherche' | 'financement' | 'écosystème'; surface: 'dark' | 'light' | 'own' }> = [
+	{ name: 'Centre National de la Recherche Scientifique (CNRS)', logo: logoCnrs, kind: 'recherche', surface: 'light' },
+	{ name: 'Université de Strasbourg', logo: logoUnistra, kind: 'recherche', surface: 'dark' },
+	{ name: "SATT Conectus d'Alsace", logo: logoConectus, kind: 'recherche', surface: 'own' },
+	{ name: 'Financé par le programme France 2030', logo: logoFrance2030, kind: 'financement', surface: 'dark' },
+	{ name: 'Label Les DeepTech française', logo: logoDeeptech, kind: 'financement', surface: 'dark' },
+	{ name: 'Concours Tango & Scan, lauréats 2026', logo: logoTangoScan, kind: 'financement', surface: 'own' },
+	{ name: 'SEMIA Quest for Change', logo: logoSemia, kind: 'écosystème', surface: 'own' },
+	{ name: 'La French Tech Est', logo: logoFrenchTech, kind: 'écosystème', surface: 'dark' },
+	{ name: 'Biovalley France', logo: logoBiovalley, kind: 'écosystème', surface: 'dark' },
+	{ name: 'Eurométropole de Strasbourg', logo: logoEms, kind: 'écosystème', surface: 'dark' },
+	{ name: 'Association Accro', logo: logoAccro, kind: 'écosystème', surface: 'own' },
 ];
 
 /* ------------------------------------------------------------------ Produit */

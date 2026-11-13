@@ -1,0 +1,790 @@
+---
+/**
+ * Proposition 6 — « Le hub de savoir » (contenu d'abord, SEO / GEO).
+ *
+ * Parti pris : l'accueil répond d'abord aux questions que les parents et les enseignants posent à Google
+ * et aux moteurs de réponse (CPS, écrans, anglais précoce, apprendre par le jeu), puis présente Ki-tämi
+ * comme la réponse. Chaque bloc suit le même gabarit citable : question en H2, réponse directe en une ou
+ * deux phrases, détail, sources en clair.
+ *
+ * Faits : uniquement shared/facts.ts (et la définition « santé mentale positive » de src/pages/cps.astro).
+ * Texte nouveau : <Draft>. Inconnues : <Todo>.
+ */
+import '@fontsource-variable/montserrat';
+import '@fontsource-variable/bricolage-grotesque';
+import { Image, Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
+
+import PropositionLayout from '@/propositions/shared/PropositionLayout.astro';
+import Draft from '@/propositions/shared/Draft.astro';
+import Todo from '@/propositions/shared/Todo.astro';
+import VideoDialog from '@/propositions/shared/VideoDialog.astro';
+import { posterUrl, absoluteImageUrl } from '@/propositions/shared/media';
+import { game, faqPage, videoObject } from '@/propositions/shared/seo';
+import {
+	brand, links, stats, partners, supports, gameFacts, reasons, pillars,
+	cpsFamilies, cpsSix, cpsImpact, screenGuidance, faq, videos, art, team, unknowns,
+} from '@/propositions/shared/facts';
+
+/* ---------------------------------------------------------------- Données de page */
+
+const pageUrl = `${brand.siteUrl}/propositions/6/`;
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const fmt = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// Libellés courts des articles pour les « puces » du hero (texte proposé).
+const shortTitles: Record<string, string> = {
+	'competences-psychosociales-enfant': 'Les CPS en détail',
+	'comment-fonctionne-ki-tami': 'Comment fonctionne Ki-tämi ?',
+	'methode-pedagogique-ki-tami': 'La méthode scientifique',
+};
+
+const videoCards = await Promise.all(videos.map(async (v, i) => ({ ...v, posterSrc: await posterUrl(i) })));
+
+// Glossaire. `draft: true` = définition proposée (pas dans facts.ts ni cps.astro).
+const glossary = [
+	{ id: 'def-cps', term: 'Compétences psychosociales (CPS)', draft: false,
+	  // facts.faq[0].a, première phrase (src/pages/cps.astro).
+	  def: 'Les CPS sont des ressources psychologiques permettant de faire face aux aléas de la vie.' },
+	{ id: 'def-sante-mentale-positive', term: 'Santé mentale positive', draft: false,
+	  // src/pages/cps.astro, FAQ JSON-LD.
+	  def: "La santé mentale positive correspond au sentiment de bien-être général et d'épanouissement social. Elle repose sur les compétences psychosociales (CPS) de la personne." },
+	{ id: 'def-jeu-immersif', term: 'Jeu immersif', draft: true,
+	  // Repris de src/pages/lejeu.astro (hors facts.ts) : marqué comme proposé.
+	  def: "Un jeu immersif est un jeu dans lequel le joueur ou la joueuse a l'impression de faire partie du monde virtuel." },
+	{ id: 'def-jeu-multi-support', term: 'Jeu multi-support', draft: true,
+	  def: "Un jeu dont l'aventure se poursuit d'un support à l'autre : chez Ki-tämi, le jeu vidéo, le jeu de société, le livret de l'adulte et l'application compagnon." },
+];
+
+/* ---------------------------------------------------------------- JSON-LD */
+
+const heroImageUrl = await absoluteImageUrl(art.hero);
+const videoLd = await Promise.all(videos.map(async (v, i) =>
+	videoObject(v, await absoluteImageUrl(v.poster), i === 0 ? brand.tagline : `${stats[2].value} ${stats[2].label}`)));
+const glossaryLd = {
+	'@type': 'DefinedTermSet',
+	'@id': `${pageUrl}#glossaire`,
+	name: 'Glossaire Ki-tämi',
+	inLanguage: 'fr-FR',
+	hasDefinedTerm: glossary.map((g) => ({
+		'@type': 'DefinedTerm',
+		'@id': `${pageUrl}#${g.id}`,
+		name: g.term,
+		description: g.def,
+		inDefinedTermSet: { '@id': `${pageUrl}#glossaire` },
+	})),
+};
+const jsonLd = [game(heroImageUrl), faqPage(faq), ...videoLd, glossaryLd];
+
+const founders = team.slice(0, 2);
+---
+<PropositionLayout
+	n={6}
+	scheme="light"
+	themeColor="#fbf8ff"
+	title="Compétences psychosociales 4-10 ans : le guide"
+	description="CPS, écrans, anglais dès 4 ans : des réponses claires et sourcées pour parents et enseignants, et Ki-tämi, le jeu multi-support des 4-10 ans."
+	jsonLd={jsonLd}
+>
+	<div class="hub">
+		<!-- ============================================================ En-tête -->
+		<header class="top">
+			<a class="top-logo" href="/propositions/6/">
+				<Image src={brand.logo} alt="Ki-tämi, accueil" width={150} widths={[150, 300]} sizes="9rem" loading="eager" />
+			</a>
+			<nav class="top-nav" aria-label="Sections du guide">
+				<ul>
+					<li><a href="#cps">Les CPS</a></li>
+					<li><a href="#ecrans"><Draft>Écrans</Draft></a></li>
+					<li><a href="#anglais"><Draft>Anglais</Draft></a></li>
+					<li><a href="#ki-tami">Le jeu</a></li>
+					<li><a href="#journal"><Draft>Journal</Draft></a></li>
+				</ul>
+			</nav>
+			<a class="btn btn--pink top-cta" href={links.newsletter}><Draft>Être prévenu du lancement</Draft></a>
+		</header>
+
+		<main id="contenu">
+			<!-- ============================================================ Hero -->
+			<section class="hero" aria-labelledby="hero-title">
+				<div class="hero-text">
+					<p class="kicker kicker--brush"><Draft>Le guide des parents et des enseignants</Draft></p>
+					<h1 id="hero-title"><Draft>Compétences psychosociales des 4-10&nbsp;ans&nbsp;: les comprendre, et les développer en jouant… en anglais</Draft></h1>
+					<div class="answer answer--hero">
+						<p><strong class="answer-label"><Draft>En bref</Draft></strong> {faq[0].a}</p>
+						<p><strong>{brand.product}</strong>, {brand.tagline.charAt(0).toLowerCase() + brand.tagline.slice(1)}.</p>
+					</div>
+					<div class="hero-cta">
+						<a class="btn btn--pink" href={links.newsletter}><Draft>Être prévenu du lancement</Draft></a>
+						<a class="btn btn--ghost" href="#ki-tami"><Draft>Découvrir le jeu</Draft></a>
+					</div>
+				</div>
+				<figure class="hero-art">
+					<Picture
+						src={art.hero}
+						formats={['avif']}
+						fallbackFormat="webp"
+						widths={[480, 800, 1200]}
+						sizes="(min-width: 64rem) 34rem, (min-width: 40rem) 80vw, 100vw"
+						alt="Ki-tämi, Doudou et Tom, les héros du jeu, sous un ciel étoilé"
+						loading="eager"
+						fetchpriority="high"
+					/>
+				</figure>
+
+				<nav class="chips" aria-labelledby="chips-title">
+					<p id="chips-title" class="chips-title"><Draft>Les questions que vous vous posez</Draft></p>
+					<ul>
+						<li><a class="chip chip--pink" href="#cps"><Draft>Que sont les CPS&nbsp;?</Draft></a></li>
+						<li><a class="chip chip--cyan" href="#ecrans"><Draft>Combien d'écran à quel âge&nbsp;?</Draft></a></li>
+						<li><a class="chip chip--yellow" href="#anglais"><Draft>Pourquoi l'anglais dès 4&nbsp;ans&nbsp;?</Draft></a></li>
+						<li><a class="chip chip--lav" href="#jouer"><Draft>Le jeu fait-il apprendre&nbsp;?</Draft></a></li>
+						{posts.map((p) => (
+							<li><a class="chip chip--article" href={`/propositions/blog/${p.id}/`}><span aria-hidden="true">↗</span> <Draft>{shortTitles[p.id] ?? p.data.title}</Draft></a></li>
+						))}
+					</ul>
+				</nav>
+			</section>
+
+			<!-- ============================================================ Pourquoi 4-10 ans -->
+			<section class="why" aria-labelledby="why-title">
+				<h2 id="why-title"><Draft>Pourquoi entre 4 et 10&nbsp;ans&nbsp;?</Draft></h2>
+				<ol class="why-list">
+					{reasons.map((r, i) => <li><span class="why-num" aria-hidden="true">{i + 1}</span><p>{r}</p></li>)}
+				</ol>
+			</section>
+
+			<!-- ============================================================ Blocs-réponses -->
+			<div class="guide">
+				<nav class="toc" aria-labelledby="toc-title">
+					<p id="toc-title" class="toc-title"><Draft>Dans ce guide</Draft></p>
+					<ol>
+						<li><a href="#cps">Les CPS</a></li>
+						<li><a href="#ecrans"><Draft>Les écrans</Draft></a></li>
+						<li><a href="#anglais"><Draft>L'anglais dès 4 ans</Draft></a></li>
+						<li><a href="#jouer"><Draft>Apprendre par le jeu</Draft></a></li>
+						<li><a href="#ki-tami"><Draft>Notre réponse : Ki-tämi</Draft></a></li>
+						<li><a href="#faq">Questions fréquentes</a></li>
+						<li><a href="#glossaire"><Draft>Glossaire</Draft></a></li>
+					</ol>
+				</nav>
+
+				<div class="blocks">
+					<!-- 1. CPS -->
+					<article id="cps" class="block block--pink" aria-labelledby="cps-title">
+						<p class="kicker"><Draft>Comprendre</Draft></p>
+						<h2 id="cps-title">{faq[0].q}</h2>
+						<p class="answer">{faq[0].a}</p>
+
+						<h3><Draft>Trois familles de compétences</Draft></h3>
+						<ul class="families">
+							{cpsFamilies.map((f) => <li><h4>{f.title}</h4><p>{f.text}</p></li>)}
+						</ul>
+
+						<h3><Draft>Les six compétences du référentiel Santé publique France</Draft></h3>
+						<ol class="six">{cpsSix.map((c) => <li>{c}</li>)}</ol>
+
+						<p class="impact">{cpsImpact.text}</p>
+
+						<footer class="block-foot">
+							<div class="sources">
+								<h3 class="sources-title">Sources</h3>
+								<ul>{cpsImpact.sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a></li>)}</ul>
+							</div>
+							<ul class="more">
+								<li><a href={links.cps}><Draft>Tout sur les CPS</Draft> →</a></li>
+								<li><a href="/propositions/blog/competences-psychosociales-enfant/"><Draft>Lire l'article complet</Draft> →</a></li>
+							</ul>
+						</footer>
+					</article>
+
+					<!-- 2. Écrans -->
+					<article id="ecrans" class="block block--cyan" aria-labelledby="ecrans-title">
+						<p class="kicker"><Draft>Écrans</Draft></p>
+						<h2 id="ecrans-title"><Draft>Écrans et enfants&nbsp;: que recommandent les experts&nbsp;?</Draft></h2>
+						<ul class="answer answer--list">{screenGuidance.points.map((p) => <li>{p}</li>)}</ul>
+						<blockquote class="insight"><p>{screenGuidance.insight}</p></blockquote>
+
+						<h3><Draft>Et chez Ki-tämi&nbsp;?</Draft></h3>
+						<p><strong>{pillars[2].title}.</strong> {pillars[2].text}</p>
+						<p>{gameFacts.sessionVideo}</p>
+
+						<footer class="block-foot">
+							<div class="sources">
+								<h3 class="sources-title">Sources</h3>
+								<ul><li><a href={screenGuidance.source.href} rel="noopener">{screenGuidance.source.label}</a></li></ul>
+							</div>
+							<ul class="more">
+								<li><a href={links.approche}><Draft>Notre approche du numérique</Draft> →</a></li>
+								<li><a href="/propositions/blog/methode-pedagogique-ki-tami/"><Draft>La méthode, en détail</Draft> →</a></li>
+							</ul>
+						</footer>
+					</article>
+
+					<!-- 3. Anglais -->
+					<article id="anglais" class="block block--yellow" aria-labelledby="anglais-title">
+						<p class="kicker"><Draft>Langues</Draft></p>
+						<h2 id="anglais-title"><Draft>Pourquoi éveiller son enfant à l'anglais dès 4&nbsp;ans&nbsp;?</Draft></h2>
+						<p class="answer">{reasons[1]}</p>
+						<h3>{pillars[0].title}</h3>
+						<p>{pillars[0].text}</p>
+						<footer class="block-foot">
+							<div class="sources">
+								<h3 class="sources-title">Sources</h3>
+								<ul>{pillars[0].sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a></li>)}</ul>
+							</div>
+							<ul class="more"><li><a href={links.approche}><Draft>Les trois piliers de notre approche</Draft> →</a></li></ul>
+						</footer>
+					</article>
+
+					<!-- 4. Jouer -->
+					<article id="jouer" class="block block--lav" aria-labelledby="jouer-title">
+						<Image src={art.robot} alt="" class="block-mascot" widths={[160, 320]} sizes="8rem" />
+						<p class="kicker"><Draft>Apprendre</Draft></p>
+						<h2 id="jouer-title"><Draft>Le jeu fait-il vraiment apprendre&nbsp;?</Draft></h2>
+						<p class="answer">{pillars[1].text}</p>
+						<h3><Draft>Ce qui distingue Ki-tämi d'un jeu éducatif classique</Draft></h3>
+						<p>{gameFacts.difference}</p>
+						<footer class="block-foot">
+							<div class="sources">
+								<h3 class="sources-title">Sources</h3>
+								<ul>{pillars[1].sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a></li>)}</ul>
+							</div>
+							<ul class="more">
+								<li><a href={links.jeu}><Draft>Le jeu en détail</Draft> →</a></li>
+								<li><a href="/propositions/blog/comment-fonctionne-ki-tami/"><Draft>Comment fonctionne Ki-tämi</Draft> →</a></li>
+							</ul>
+						</footer>
+					</article>
+				</div>
+			</div>
+
+			<!-- ============================================================ Ki-tämi, notre réponse -->
+			<section id="ki-tami" class="product" aria-labelledby="product-title">
+				<div class="wrap">
+					<p class="kicker"><Draft>Notre réponse</Draft></p>
+					<h2 id="product-title"><Draft>Ki-tämi&nbsp;: quatre supports, une même aventure</Draft></h2>
+					<p class="lead">{brand.gamePitch}</p>
+
+					<ul class="supports">
+						{supports.map((s, i) => (
+							<li class="support">
+								<Image src={s.image} alt="" widths={[360, 720]} sizes="(min-width: 64rem) 16rem, (min-width: 40rem) 45vw, 92vw" />
+								<h3>{s.title}</h3>
+								{(i === 0 || s.text !== supports[i - 1].text) && <p>{s.text}</p>}
+							</li>
+						))}
+					</ul>
+
+					<dl class="sheet">
+						<div><dt><Draft>Pour qui, comment</Draft></dt><dd>{gameFacts.structure}</dd></div>
+						<div><dt><Draft>Combien de joueurs</Draft></dt><dd>{gameFacts.solo} {gameFacts.players}</dd></div>
+						<div><dt><Draft>Combien de temps</Draft></dt><dd>{gameFacts.sessionVideo} {gameFacts.sessionBoard}</dd></div>
+						<div><dt><Draft>Écran et réel</Draft></dt><dd>{gameFacts.hybrid}</dd></div>
+					</dl>
+
+					<h3 class="videos-title"><Draft>Ki-tämi en vidéo</Draft></h3>
+					<ul class="videos">
+						{videoCards.map((v) => (
+							<li>
+								<a class="video" href={v.src} data-video-trigger data-video-label={v.label}
+								   data-video-poster={v.posterSrc} data-video-width={v.width} data-video-height={v.height}>
+									<Image src={v.poster} alt="" widths={[400, 800]} sizes="(min-width: 40rem) 22rem, 92vw" />
+									<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg></span>
+									<span class="video-label">{v.label}<span class="sr-only"> (vidéo)</span></span>
+								</a>
+							</li>
+						))}
+					</ul>
+					<Todo>{unknowns.videoMeta} Une transcription publiée sous chaque vidéo la rend citable par les moteurs de réponse.</Todo>
+					<p class="product-more"><a href={links.jeu}><Draft>Tout savoir sur le jeu</Draft> →</a></p>
+				</div>
+			</section>
+
+			<!-- ============================================================ Preuves -->
+			<section class="proof" aria-labelledby="proof-title">
+				<div class="wrap">
+					<h2 id="proof-title"><Draft>Issu de la recherche publique française</Draft></h2>
+					<p class="lead">{brand.studioPitch}</p>
+					<ul class="stats">
+						{stats.map((s) => <li><strong>{s.value}</strong><span>{s.label}</span></li>)}
+					</ul>
+					<h3 class="partners-title"><Draft>Ils nous accompagnent</Draft></h3>
+					<ul class="partners">
+						{partners.map((p) => (
+							<li><Image src={p.logo} alt={p.name} width={220} widths={[220, 440]} sizes="11rem" /></li>
+						))}
+					</ul>
+					<p class="proof-more"><a href={links.studio}><Draft>Découvrir le studio Piki&nbsp;&amp;&nbsp;Co et son équipe</Draft> →</a></p>
+				</div>
+			</section>
+
+			<!-- ============================================================ Enseignants / investisseurs -->
+			<section class="audiences" aria-labelledby="aud-title">
+				<div class="wrap">
+					<h2 id="aud-title" class="sr-only"><Draft>Écoles et investisseurs</Draft></h2>
+					<div class="aud-grid">
+						<article id="enseignants" class="aud aud--teachers" aria-labelledby="teach-title">
+							<p class="kicker"><Draft>Enseignants, écoles, collectivités</Draft></p>
+							<h3 id="teach-title"><Draft>Travailler les CPS en classe, avec un jeu pensé pour le collectif</Draft></h3>
+							<p>{faq[6].a}</p>
+							<p>{gameFacts.solo}</p>
+							<p class="aud-sub"><Draft>Ressources pour préparer vos séances&nbsp;:</Draft></p>
+							<ul class="aud-links">
+								<li><a href={links.cps}><Draft>Les compétences psychosociales</Draft></a></li>
+								<li><a href="/propositions/blog/competences-psychosociales-enfant/"><Draft>Évaluer et accompagner les CPS</Draft></a></li>
+								<li><a href="/propositions/blog/methode-pedagogique-ki-tami/"><Draft>L'Observatoire des CPS</Draft></a></li>
+							</ul>
+							<Todo>{unknowns.schoolContact}</Todo>
+							<a class="btn btn--ink" href={links.newsletter}><Draft>Recevoir les ressources</Draft></a>
+						</article>
+
+						<article id="investisseurs" class="aud aud--investors" aria-labelledby="inv-title">
+							<p class="kicker"><Draft>Investisseurs</Draft></p>
+							<h3 id="inv-title"><Draft>Dix ans de recherche, devenus un produit</Draft></h3>
+							<p><Draft>Un label DeepTech, le soutien de France&nbsp;2030 et un sujet au cœur de la Grande Cause Nationale 2025-2026&nbsp;: la santé mentale.</Draft></p>
+							<ul class="inv-facts">
+								<li><strong>{stats[0].value}</strong> {stats[0].label}</li>
+								<li><strong>{stats[3].value}</strong> — {stats[3].label}</li>
+								<li><strong>{stats[2].value}</strong> — {stats[2].label}</li>
+								<li>{partners.find((p) => p.name.startsWith('Concours'))?.name}</li>
+							</ul>
+							<ul class="founders">
+								{founders.map((m) => (
+									<li>
+										<Image src={m.photo} alt="" width={96} widths={[96, 192]} sizes="3rem" />
+										<span><strong>{m.name}</strong><br />{m.role}</span>
+									</li>
+								))}
+							</ul>
+							<Todo>{unknowns.raised}</Todo>
+							<Todo>{unknowns.investorContact}</Todo>
+							<a class="btn btn--ghost-light" href={links.studio}><Draft>Rencontrer l'équipe</Draft></a>
+						</article>
+					</div>
+				</div>
+			</section>
+
+			<!-- ============================================================ Journal -->
+			<section id="journal" class="journal" aria-labelledby="journal-title">
+				<div class="wrap">
+					<p class="kicker kicker--brush">Le journal</p>
+					<h2 id="journal-title"><Draft>Les réponses détaillées, sources à l'appui</Draft></h2>
+					<ul class="posts">
+						{posts.map((p, i) => (
+							<li class:list={['post', { 'post--feature': i === 0 }]}>
+								<span class="post-tag">{p.data.tags[0]}</span>
+								<h3><a href={`/propositions/blog/${p.id}/`}>{p.data.title}</a></h3>
+								<p>{p.data.description}</p>
+								<time datetime={p.data.pubDate.toISOString()}>{fmt(p.data.pubDate)}</time>
+							</li>
+						))}
+					</ul>
+					<p class="journal-more"><a class="btn btn--ink" href={links.blog}><Draft>Tous les articles</Draft></a></p>
+				</div>
+			</section>
+
+			<!-- ============================================================ Financement participatif -->
+			<section id="financement" class="launch" aria-labelledby="launch-title">
+				<div class="wrap launch-inner">
+					<Image src={art.doudou} alt="" class="launch-art" widths={[200, 400]} sizes="10rem" />
+					<div>
+						<h2 id="launch-title">{brand.ctaTitle}</h2>
+						<p>{gameFacts.whereToBuy}</p>
+						<div class="hero-cta">
+							<a class="btn btn--yellow" href={links.newsletter}><Draft>Être prévenu du lancement</Draft></a>
+							<a class="btn btn--ghost-light" href={links.crowdfunding} rel="noopener"><Draft>Suivre la campagne sur MyMoojo</Draft></a>
+						</div>
+						<Todo>{unknowns.campaign}</Todo>
+					</div>
+				</div>
+			</section>
+
+			<!-- ============================================================ FAQ -->
+			<section id="faq" class="faq" aria-labelledby="faq-title">
+				<div class="wrap wrap--narrow">
+					<h2 id="faq-title">Questions fréquentes</h2>
+					{faq.map((f) => (
+						<details>
+							<summary>{f.q}</summary>
+							<p>{f.a}</p>
+						</details>
+					))}
+				</div>
+			</section>
+
+			<!-- ============================================================ Glossaire -->
+			<section id="glossaire" class="glossary" aria-labelledby="gloss-title">
+				<div class="wrap wrap--narrow">
+					<h2 id="gloss-title"><Draft>Glossaire</Draft></h2>
+					<dl>
+						{glossary.map((g) => (
+							<div id={g.id}>
+								<dt>{g.term}</dt>
+								<dd>{g.draft ? <Draft>{g.def}</Draft> : g.def}</dd>
+							</div>
+						))}
+					</dl>
+				</div>
+			</section>
+		</main>
+
+		<!-- ============================================================ Pied de page -->
+		<footer class="foot">
+			<div class="wrap foot-grid">
+				<div>
+					<Image src={brand.studioLogo} alt="Piki & Co" width={120} widths={[120, 240]} sizes="6rem" />
+					<p class="foot-motto">{brand.studioMotto}</p>
+				</div>
+				<nav aria-label="Pages du site">
+					<ul>
+						<li><a href={links.cps}>Les CPS</a></li>
+						<li><a href={links.approche}>Innovation</a></li>
+						<li><a href={links.jeu}>Le jeu</a></li>
+						<li><a href={links.studio}>Le studio</a></li>
+						<li><a href={links.blog}>Le journal</a></li>
+					</ul>
+				</nav>
+				<nav aria-label="Réseaux sociaux">
+					<ul>{links.socials.map((s) => <li><a href={s.href} rel="noopener">{s.name}</a></li>)}</ul>
+				</nav>
+			</div>
+			<p class="foot-legal wrap">
+				© {new Date().getFullYear()} Piki&nbsp;&amp;&nbsp;Co — Tous droits réservés ·
+				<a href={links.legal.mentions}>Mentions légales</a> ·
+				<a href={links.legal.privacy}>Politique de confidentialité</a> ·
+				<a href={links.legal.cookies}>Cookies</a>
+			</p>
+		</footer>
+	</div>
+
+	<VideoDialog />
+</PropositionLayout>
+
+<style>
+	@font-face {
+		font-family: 'Caveat Brush';
+		src: url('/assets/fonts/caveatbrush-regular.woff2') format('woff2');
+		font-display: swap;
+	}
+
+	/* ------------------------------------------------------------ Tokens
+	   Contrastes mesurés (WCAG) : ink/bg 16.9 · muted/bg 7.8 · purple/white 7.9 · ink sur rose 8.3,
+	   jaune 12.8, cyan 11.7, lavande 14.4 · blanc/ink 17.8 · jaune/ink 12.8 · lilas #c9b8d6/ink 9.6. */
+	.hub {
+		--bg: #fbf8ff;
+		--surface: #ffffff;
+		--ink: #22102f;
+		--muted: #5a4868;
+		--purple: #7a2a9e;
+		--line: #e9dcf3;
+		--pink: #ff8cc6;
+		--pink-soft: #fde4f1;
+		--yellow: #ffd84d;
+		--yellow-soft: #fff6d1;
+		--cyan: #7fe0f0;
+		--cyan-soft: #e3f8fc;
+		--lav: #efe3f8;
+		--on-dark: #e9dcf3;
+		--on-dark-muted: #c9b8d6;
+		--radius: 1.25rem;
+		--f-head: 'Bricolage Grotesque Variable', 'Montserrat Variable', system-ui, sans-serif;
+		--f-body: 'Montserrat Variable', system-ui, sans-serif;
+		--f-brush: 'Caveat Brush', cursive;
+		--vd-border: 4px solid #fff;
+		--vd-backdrop: rgb(34 16 47 / 0.88);
+
+		background: var(--bg);
+		color: var(--ink);
+		font-family: var(--f-body);
+		font-size: 1rem;
+		line-height: 1.65;
+		padding-bottom: 4.5rem; /* barre des propositions */
+	}
+	:global(body) { background: #fbf8ff; }
+
+	.hub h1, .hub h2, .hub h3, .hub h4 { font-family: var(--f-head); line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+	.hub a { color: var(--purple); text-underline-offset: 0.15em; }
+	.hub a:focus-visible, .hub summary:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; border-radius: 0.35rem; }
+
+	.wrap { max-width: 72rem; margin-inline: auto; padding-inline: 1rem; }
+	.wrap--narrow { max-width: 46rem; }
+	.kicker {
+		font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--purple);
+		margin-bottom: 0.5rem;
+	}
+	.kicker--brush { font-family: var(--f-brush); font-size: 1.6rem; letter-spacing: 0; text-transform: none; font-weight: 400; }
+	.lead { font-size: 1.08rem; color: var(--muted); max-width: 46rem; }
+
+	/* Boutons */
+	.btn {
+		display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem;
+		padding: 0.7rem 1.35rem; border-radius: 999px; border: 2px solid transparent;
+		font-weight: 700; font-size: 0.98rem; line-height: 1.2; text-decoration: none; text-align: center;
+		transition: transform 0.15s ease, background-color 0.15s ease;
+	}
+	.btn:hover { transform: translateY(-2px); }
+	.hub .btn--pink { background: var(--pink); color: var(--ink); }
+	.hub .btn--yellow { background: var(--yellow); color: var(--ink); }
+	.hub .btn--ink { background: var(--ink); color: #fff; }
+	.hub .btn--ghost { border-color: var(--ink); color: var(--ink); }
+	.hub .btn--ghost-light { border-color: var(--on-dark); color: #fff; }
+	.hub .btn--ghost-light:focus-visible, .hub .launch a:focus-visible, .hub .proof a:focus-visible, .hub .aud--investors a:focus-visible { outline-color: var(--yellow); }
+
+	/* ------------------------------------------------------------ En-tête */
+	.top {
+		display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+		max-width: 72rem; margin-inline: auto; padding: 0.75rem 1rem;
+	}
+	.top-logo img { width: 7rem; }
+	.top-nav { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; }
+	.top-nav ul { display: flex; gap: 0.25rem; list-style: none; padding: 0; }
+	.top-nav a {
+		display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.75rem; border-radius: 999px;
+		color: var(--ink); font-weight: 600; font-size: 0.92rem; text-decoration: none; white-space: nowrap;
+	}
+	.top-nav a:hover { background: var(--lav); }
+	.top-cta { margin-left: auto; font-size: 0.88rem; padding-inline: 1rem; }
+
+	/* ------------------------------------------------------------ Hero */
+	.hero {
+		display: grid; gap: 2rem;
+		max-width: 72rem; margin-inline: auto; padding: 1.5rem 1rem 2.5rem;
+	}
+	.hero h1 { font-size: clamp(2rem, 6.2vw, 3.6rem); font-weight: 760; }
+	.answer {
+		margin-top: 1.25rem; padding: 1rem 1.25rem; border-left: 5px solid var(--pink); border-radius: 0 var(--radius) var(--radius) 0;
+		background: var(--surface); box-shadow: 0 10px 30px -22px rgb(80 20 110 / 0.55);
+		font-size: 1.05rem;
+	}
+	.answer--hero { display: grid; gap: 0.6rem; }
+	.answer-label { color: var(--purple); margin-right: 0.25rem; }
+	.hero-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+	.hero-art { align-self: center; }
+	.hero-art :global(img) {
+		width: 100%; height: auto; border-radius: 1.75rem; border: 4px solid #fff;
+		box-shadow: 0 30px 60px -30px rgb(80 20 110 / 0.6);
+	}
+	.chips { grid-column: 1 / -1; }
+	.chips-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 0.6rem; }
+	.chips ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; }
+	.hub .chip {
+		display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; padding: 0.45rem 1rem;
+		border-radius: 999px; color: var(--ink); font-weight: 600; font-size: 0.92rem; text-decoration: none;
+		border: 1.5px solid transparent;
+	}
+	.chip--pink { background: var(--pink-soft); border-color: var(--pink) !important; }
+	.chip--cyan { background: var(--cyan-soft); border-color: var(--cyan) !important; }
+	.chip--yellow { background: var(--yellow-soft); border-color: var(--yellow) !important; }
+	.chip--lav { background: var(--lav); border-color: #cdb3e3 !important; }
+	.chip--article { background: var(--surface); border-color: var(--line) !important; }
+	.hub .chip:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -10px rgb(80 20 110 / 0.6); }
+
+	/* ------------------------------------------------------------ Pourquoi 4-10 ans */
+	.why { max-width: 72rem; margin-inline: auto; padding: 1rem 1rem 3rem; }
+	.why h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); margin-bottom: 1.25rem; }
+	.why-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+	.why-list li { display: flex; gap: 0.9rem; align-items: flex-start; padding: 1.1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+	.why-num {
+		flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 999px;
+		background: var(--ink); color: var(--yellow); font-family: var(--f-head); font-weight: 800;
+	}
+
+	/* ------------------------------------------------------------ Guide (blocs-réponses) */
+	.guide { max-width: 72rem; margin-inline: auto; padding: 0 1rem 3rem; display: grid; gap: 2rem; }
+	.toc { display: none; }
+	.blocks { display: grid; gap: 1.5rem; min-width: 0; }
+	.block {
+		position: relative; scroll-margin-top: 1rem;
+		padding: 1.5rem 1.25rem; border-radius: 1.5rem; background: var(--surface); border: 1px solid var(--line);
+		border-top: 8px solid var(--tone);
+	}
+	.block--pink { --tone: var(--pink); --tone-soft: var(--pink-soft); }
+	.block--cyan { --tone: var(--cyan); --tone-soft: var(--cyan-soft); }
+	.block--yellow { --tone: var(--yellow); --tone-soft: var(--yellow-soft); }
+	.block--lav { --tone: #cdb3e3; --tone-soft: var(--lav); margin-top: 1.5rem; } /* place pour la mascotte qui dépasse */
+	.block h2 { font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 740; max-width: 36ch; }
+	.block h3 { font-size: 1.15rem; margin: 1.75rem 0 0.6rem; }
+	.block > p { margin-top: 0.75rem; max-width: 68ch; }
+	.block .answer { border-left-color: var(--tone); background: var(--tone-soft); box-shadow: none; max-width: 68ch; font-weight: 500; }
+	.answer--list { padding-left: 2.25rem; display: grid; gap: 0.3rem; }
+	.families { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+	.families li { padding: 1rem; border-radius: 1rem; background: var(--bg); border: 1px solid var(--line); }
+	.families h4 { font-size: 1.02rem; margin-bottom: 0.3rem; }
+	.families p { font-size: 0.94rem; color: var(--muted); }
+	.six { padding-left: 1.4rem; display: grid; gap: 0.35rem; }
+	.six li::marker { font-family: var(--f-head); font-weight: 800; color: var(--purple); }
+	.impact { margin-top: 1.5rem !important; padding: 1rem 1.25rem; border-radius: 1rem; background: var(--ink); color: #fff; font-weight: 600; }
+	.insight { margin: 1rem 0 0; padding: 0.25rem 0 0.25rem 1.25rem; border-left: 3px solid var(--tone); font-style: italic; color: var(--muted); max-width: 68ch; }
+	.block-mascot { position: absolute; right: 0.75rem; top: -2.25rem; width: 5.5rem; height: auto; pointer-events: none; }
+	.block-foot { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px dashed var(--line); display: grid; gap: 1rem; font-size: 0.9rem; }
+	.block .sources-title { margin: 0 0 0.4rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--f-body); color: var(--muted); }
+	.sources ul { padding-left: 1.1rem; display: grid; gap: 0.25rem; }
+	.more { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-weight: 700; }
+	.more a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+	/* ------------------------------------------------------------ Produit */
+	.product { padding: 3rem 0; background: linear-gradient(180deg, var(--bg), var(--lav)); scroll-margin-top: 1rem; }
+	.product h2 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); margin-bottom: 0.75rem; }
+	.supports { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 1rem; }
+	.support { padding: 0.75rem 0.75rem 1.1rem; border-radius: 1.5rem; background: var(--surface); border: 1px solid var(--line); }
+	.support :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 1rem; }
+	.support h3 { font-size: 1.1rem; margin: 0.9rem 0.25rem 0.35rem; }
+	.support p { font-size: 0.92rem; color: var(--muted); margin-inline: 0.25rem; }
+	.sheet { margin-top: 2rem; display: grid; gap: 0.75rem; }
+	.sheet div { padding: 1rem 1.15rem; border-radius: 1rem; background: var(--surface); border: 1px solid var(--line); }
+	.sheet dt { font-family: var(--f-head); font-weight: 750; font-size: 1.02rem; margin-bottom: 0.25rem; }
+	.sheet dd { margin: 0; font-size: 0.95rem; color: var(--muted); }
+	.videos-title { font-size: 1.3rem; margin: 2.5rem 0 1rem; }
+	.videos { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 22rem); }
+	.video {
+		position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden;
+		border-radius: 1.5rem; border: 4px solid #fff; text-decoration: none;
+		background: radial-gradient(ellipse at 50% 40%, #5b1f7a, #22102f 75%);
+		box-shadow: 0 20px 40px -24px rgb(80 20 110 / 0.7);
+	}
+	.video :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+	.play {
+		position: relative; display: grid; place-items: center; width: 3.75rem; height: 3.75rem; border-radius: 999px;
+		background: var(--pink); color: var(--ink); transition: transform 0.2s ease;
+	}
+	.video:hover .play, .video:focus-visible .play { transform: scale(1.1); }
+	.video-label { position: absolute; inset: auto 0 0 0; padding: 0.5rem 0.75rem; background: rgb(34 16 47 / 0.78); color: #fff; font-weight: 600; text-align: center; }
+	.product-more { margin-top: 1rem; font-weight: 700; }
+
+	/* ------------------------------------------------------------ Preuves */
+	.proof { padding: 3.5rem 0; background: var(--ink); color: var(--on-dark); }
+	.proof h2 { color: #fff; font-size: clamp(1.8rem, 4.5vw, 2.6rem); margin-bottom: 0.75rem; }
+	.proof .lead { color: var(--on-dark-muted); }
+	.stats { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 0.75rem; }
+	.stats li { display: grid; gap: 0.25rem; padding: 1.15rem; border-radius: 1rem; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.12); }
+	.stats strong { font-family: var(--f-head); font-size: 1.45rem; line-height: 1.15; color: var(--yellow); }
+	.stats span { font-size: 0.9rem; color: var(--on-dark-muted); }
+	.partners-title { color: #fff; font-size: 1.1rem; margin: 2.5rem 0 1rem; }
+	.partners { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+	.partners li { display: grid; place-items: center; min-height: 5.5rem; padding: 0.9rem; border-radius: 1rem; background: rgb(255 255 255 / 0.07); }
+	.partners :global(img) { max-height: 3.5rem; width: auto; max-width: 100%; object-fit: contain; }
+	.hub .proof a { color: var(--yellow); }
+	.proof-more { margin-top: 1.75rem; font-weight: 700; }
+
+	/* ------------------------------------------------------------ Publics */
+	.audiences { padding: 3.5rem 0; }
+	.aud-grid { display: grid; gap: 1.25rem; }
+	.aud { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 1.75rem 1.4rem; border-radius: 1.75rem; scroll-margin-top: 1rem; }
+	.aud h3 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
+	.aud--teachers { background: var(--cyan-soft); border: 1px solid var(--cyan); }
+	.aud--investors { background: linear-gradient(160deg, #3a1550, var(--ink)); color: var(--on-dark); }
+	.aud--investors h3 { color: #fff; }
+	.hub .aud--investors .kicker { color: var(--pink); }
+	.aud-sub { font-weight: 700; margin-top: 0.25rem; }
+	.aud-links { padding-left: 1.1rem; }
+	.aud-links a { display: inline-block; padding-block: 0.4rem; }
+	.inv-facts { list-style: none; padding: 0; display: grid; gap: 0.5rem; font-size: 0.93rem; }
+	.inv-facts li { padding-left: 1.1rem; position: relative; }
+	.inv-facts li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: var(--yellow); }
+	.inv-facts strong { color: var(--yellow); }
+	.founders { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; }
+	.founders li { display: flex; align-items: center; gap: 0.6rem; }
+	.founders :global(img) { width: 3rem; height: 3rem; border-radius: 999px; object-fit: cover; border: 2px solid var(--pink); }
+	.founders strong { color: #fff; }
+	.aud .btn { margin-top: auto; }
+
+	/* ------------------------------------------------------------ Journal */
+	.journal { padding: 3.5rem 0; background: var(--surface); border-block: 1px solid var(--line); scroll-margin-top: 1rem; }
+	.journal h2 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); margin-bottom: 1.75rem; }
+	.posts { list-style: none; padding: 0; display: grid; gap: 1rem; }
+	.post {
+		position: relative; display: flex; flex-direction: column; gap: 0.6rem; padding: 1.4rem; border-radius: 1.4rem;
+		background: var(--bg); border: 1px solid var(--line); transition: transform 0.2s ease, box-shadow 0.2s ease;
+	}
+	.post:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -26px rgb(80 20 110 / 0.6); }
+	.post-tag { align-self: flex-start; padding: 0.15rem 0.65rem; border-radius: 999px; background: var(--lav); font-size: 0.75rem; font-weight: 700; color: var(--purple); }
+	.post h3 { font-size: 1.15rem; }
+	.post h3 a { color: var(--ink); text-decoration: none; }
+	.post h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; } /* carte entière cliquable */
+	.post h3 a:focus-visible { outline: none; }
+	.post:has(a:focus-visible) { outline: 3px solid var(--purple); outline-offset: 3px; }
+	.post p { font-size: 0.93rem; color: var(--muted); flex: 1; }
+	.post time { font-size: 0.8rem; color: var(--muted); }
+	.post--feature { background: var(--ink); border-color: var(--ink); }
+	.hub .post--feature h3 a { color: #fff; }
+	.post--feature p, .post--feature time { color: var(--on-dark-muted); }
+	.post--feature .post-tag { background: var(--pink); color: var(--ink); }
+	.journal-more { margin-top: 1.75rem; }
+
+	/* ------------------------------------------------------------ Lancement */
+	.launch { padding: 3.5rem 0; background: radial-gradient(ellipse at 30% 30%, #5b1f7a, var(--ink) 75%); color: var(--on-dark); scroll-margin-top: 1rem; }
+	.launch-inner { display: grid; gap: 1.5rem; align-items: center; }
+	.launch-art { width: 8rem; height: auto; }
+	.launch h2 { color: #fff; font-size: clamp(1.8rem, 4.5vw, 2.6rem); margin-bottom: 0.75rem; }
+
+	/* ------------------------------------------------------------ FAQ & glossaire */
+	.faq, .glossary { padding: 3.5rem 0 1rem; scroll-margin-top: 1rem; }
+	.faq h2, .glossary h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); margin-bottom: 1.25rem; }
+	.faq details { border-top: 1px solid var(--line); }
+	.faq details:last-of-type { border-bottom: 1px solid var(--line); }
+	.faq summary {
+		display: flex; justify-content: space-between; gap: 1rem; align-items: center; min-height: 3.25rem; padding: 0.75rem 0;
+		cursor: pointer; font-weight: 700; list-style: none;
+	}
+	.faq summary::-webkit-details-marker { display: none; }
+	.faq summary::after { content: '+'; flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: var(--lav); color: var(--purple); font-size: 1.3rem; font-weight: 700; }
+	.faq details[open] summary::after { content: '−'; }
+	.faq details p { padding-bottom: 1.1rem; color: var(--muted); max-width: 68ch; }
+	.glossary dl { display: grid; gap: 0.75rem; }
+	.glossary dl > div { padding: 1rem 1.15rem; border-radius: 1rem; background: var(--surface); border: 1px solid var(--line); scroll-margin-top: 1rem; }
+	.glossary dt { font-family: var(--f-head); font-weight: 750; font-size: 1.05rem; }
+	.glossary dd { margin: 0.25rem 0 0; color: var(--muted); }
+
+	/* ------------------------------------------------------------ Pied de page */
+	.foot { margin-top: 3rem; padding: 2.5rem 0 1.5rem; background: var(--ink); color: var(--on-dark); }
+	.foot-grid { display: grid; gap: 1.5rem; }
+	.foot-grid :global(img) { width: 6rem; height: auto; background: #fff; border-radius: 0.75rem; padding: 0.4rem; }
+	.foot-motto { margin-top: 0.75rem; font-family: var(--f-brush); font-size: 1.4rem; color: #fff; }
+	.foot ul { list-style: none; padding: 0; display: grid; gap: 0.1rem; }
+	.hub .foot a { color: var(--on-dark); display: inline-flex; align-items: center; min-height: 2.75rem; }
+	.hub .foot a:focus-visible { outline-color: var(--yellow); }
+	.foot-legal { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / 0.12); font-size: 0.85rem; color: var(--on-dark-muted); }
+	.hub .foot-legal a { display: inline; min-height: 0; }
+
+	/* ------------------------------------------------------------ ≥ 40rem */
+	@media (min-width: 40rem) {
+		.why-list { grid-template-columns: repeat(3, 1fr); }
+		.families { grid-template-columns: repeat(3, 1fr); }
+		.supports { grid-template-columns: repeat(2, 1fr); }
+		.sheet { grid-template-columns: repeat(2, 1fr); }
+		.videos { grid-template-columns: repeat(2, minmax(0, 22rem)); }
+		.stats { grid-template-columns: repeat(2, 1fr); }
+		.partners { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		.posts { grid-template-columns: repeat(2, 1fr); }
+		.post--feature { grid-column: 1 / -1; }
+		.launch-inner { grid-template-columns: auto 1fr; }
+		.foot-grid { grid-template-columns: 1.5fr 1fr 1fr; }
+		.block { padding: 2rem 2rem; }
+		.block-mascot { width: 7rem; top: -3rem; right: 1.5rem; }
+	}
+
+	/* ------------------------------------------------------------ ≥ 64rem */
+	@media (min-width: 64rem) {
+		.top { flex-wrap: nowrap; padding-block: 1rem; }
+		.top-logo img { width: 8.5rem; }
+		.top-nav { order: 0; flex-basis: auto; margin-left: auto; }
+		.top-cta { margin-left: 0; }
+		.hero { grid-template-columns: 1.15fr 0.85fr; padding-top: 2.5rem; column-gap: 3rem; }
+		.guide { grid-template-columns: 13rem minmax(0, 1fr); }
+		.toc { display: block; position: sticky; top: 1.5rem; align-self: start; padding: 1.1rem; border-radius: 1.25rem; background: var(--surface); border: 1px solid var(--line); font-size: 0.9rem; }
+		.toc-title { font-weight: 800; margin-bottom: 0.5rem; }
+		.toc ol { padding-left: 1.1rem; display: grid; gap: 0.1rem; }
+		.toc a { display: inline-block; padding-block: 0.3rem; color: var(--ink); text-decoration: none; }
+		.toc a:hover { color: var(--purple); text-decoration: underline; }
+		.supports { grid-template-columns: repeat(4, 1fr); }
+		.stats { grid-template-columns: repeat(4, 1fr); }
+		.partners { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+		.aud-grid { grid-template-columns: 1fr 1fr; }
+		.posts { grid-template-columns: 1.4fr 1fr 1fr; }
+		.post--feature { grid-column: auto; grid-row: span 1; }
+		.post--feature h3 { font-size: 1.5rem; }
+	}
+</style>

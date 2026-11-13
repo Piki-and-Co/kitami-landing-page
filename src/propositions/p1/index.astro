@@ -1,0 +1,899 @@
+---
+/**
+ * Proposition 1 — « Nuit étoilée » : le livre d'aventures.
+ *
+ * Pour les parents d'abord : la page se lit comme un livre illustré, chapitre après chapitre,
+ * sous le ciel étoilé de l'univers Ki-tämi. Les personnages servent de guides dans les marges.
+ *
+ * - Faits : uniquement ../shared/facts.ts. Texte nouveau : <Draft>. Inconnues : <Todo>.
+ * - Aucun JS propre : étoiles, scintillement et apparitions au défilement en CSS
+ *   (animation-timeline: view() en amélioration progressive), tout est coupé sous prefers-reduced-motion.
+ *   Seul script : le lecteur vidéo partagé.
+ */
+import '@fontsource-variable/montserrat';
+import { Image, Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
+
+import PropositionLayout from '../shared/PropositionLayout.astro';
+import Draft from '../shared/Draft.astro';
+import Todo from '../shared/Todo.astro';
+import VideoDialog from '../shared/VideoDialog.astro';
+import Chapter from './Chapter.astro';
+import {
+	brand, links, stats, partners, supports, gameFacts, reasons, pillars, cpsFamilies, cpsImpact,
+	screenGuidance, faq, videos, art, team, unknowns,
+} from '../shared/facts';
+import { game, faqPage, videoObject } from '../shared/seo';
+import { posterUrl, absoluteImageUrl } from '../shared/media';
+
+/* ---------------------------------------------------------------- Données de page */
+
+const title = "Jeu d'aventures en anglais pour les 4-10 ans";
+const description =
+	"Ki-tämi, jeu narratif multi-support (jeu vidéo, jeu de société, livret, appli) qui renforce les compétences humaines des 4-10 ans, en anglais.";
+
+// Vidéos : affiche optimisée posée au clic seulement (lecteur partagé).
+const videoCards = await Promise.all(videos.map(async (v, i) => ({ ...v, posterUrl: await posterUrl(i) })));
+// Descriptions des VideoObject : reprises de facts.ts (texte du support « jeu vidéo » ; libellé du prix).
+const videoDescriptions = [supports[0].text, `${stats[2].value} ${stats[2].label}.`];
+
+const heroUrl = await absoluteImageUrl(art.hero);
+const jsonLd = [
+	game(heroUrl),
+	faqPage(faq),
+	...(await Promise.all(videoCards.map(async (v, i) =>
+		videoObject(v, await absoluteImageUrl(v.poster, 1200), videoDescriptions[i])))),
+];
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 3);
+const fmt = (date: Date) => date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// Logos : certains sont blancs (fond sombre), d'autres ont leur propre fond clair (plaque claire).
+const darkPlate = new Set(['Eurométropole de Strasbourg', 'Financé par le programme France 2030', 'La French Tech Est', 'Label Les DeepTech française', 'Association Accro']);
+const partnerGroups = [
+	{ kind: 'recherche', label: 'Recherche' },
+	{ kind: 'financement', label: 'Financement et distinctions' },
+	{ kind: 'écosystème', label: 'Écosystème' },
+] as const;
+
+// Le « Sans écran avant 3 ans » etc. : rapport à l'Élysée (facts.screenGuidance).
+const founders = team.slice(0, 2);
+const crew = team.slice(2);
+---
+
+<PropositionLayout n={1} title={title} description={description} jsonLd={jsonLd} themeColor="#160830" scheme="dark">
+	<Fragment slot="head">
+		<link rel="preload" href="/assets/fonts/caveatbrush-regular.woff2" as="font" type="font/woff2" crossorigin />
+	</Fragment>
+
+	<div class="p1">
+		<div class="sky" aria-hidden="true"><span class="sky-twinkle"></span></div>
+
+		<!-- ============================================================ En-tête -->
+		<header class="top">
+			<a class="top-logo" href="/propositions/1/" aria-label="Ki-tämi, accueil">
+				<Image src={brand.logo} alt="Ki-tämi" widths={[160, 320]} sizes="8.5rem" loading="eager" />
+			</a>
+			<nav class="top-nav" aria-label="Navigation principale">
+				<ul>
+					<li><a href={links.jeu}>Le jeu</a></li>
+					<li><a href={links.cps}>Les CPS</a></li>
+					<li><a href={links.approche}>Notre approche</a></li>
+					<li><a href={links.studio}>Le studio</a></li>
+					<li><a href={links.blog}>Le journal</a></li>
+				</ul>
+			</nav>
+			<a class="btn btn--small" href={links.newsletter}><Draft>Être prévenu</Draft></a>
+		</header>
+
+		<main id="contenu">
+			<!-- ============================================================ Couverture -->
+			<section class="hero" aria-labelledby="hero-title">
+				<div class="hero-art">
+					<Picture
+						src={art.hero}
+						formats={['avif', 'webp']}
+						fallbackFormat="webp"
+						widths={[640, 960, 1280, 1600]}
+						sizes="100vw"
+						alt="Ki-tämi tend la main vers vous sous un ciel étoilé, avec Doudou et Tom à ses côtés."
+						loading="eager"
+						fetchpriority="high"
+						decoding="async"
+					/>
+				</div>
+				<div class="hero-copy">
+					<h1 id="hero-title">
+						<span class="h1-big"><Draft>Une grande aventure pour les 4-10 ans</Draft></span>
+						<span class="h1-sub">{brand.tagline}</span>
+					</h1>
+					<div class="hero-ctas">
+						<a class="btn" href={links.newsletter}><Draft>Être prévenu du lancement</Draft></a>
+						<a
+							class="btn btn--ghost"
+							href={videoCards[0].src}
+							data-video-trigger
+							data-video-label={videoCards[0].label}
+							data-video-poster={videoCards[0].posterUrl}
+							data-video-width={videoCards[0].width}
+							data-video-height={videoCards[0].height}
+						>
+							<span class="play-dot" aria-hidden="true"></span><Draft>Voir Ki-tämi en action</Draft>
+						</a>
+					</div>
+					<p class="hero-note">{gameFacts.whereToBuy}</p>
+				</div>
+			</section>
+
+			<!-- Preuves en un coup d'œil -->
+			<section class="stats-band" aria-label="Ki-tämi en quelques repères">
+				<ul class="stats">
+					{stats.map((s) => (
+						<li class="stat">
+							<strong>{s.value}</strong>
+							<span>{s.label}</span>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<!-- ============================================================ Chapitre 1 : l'aventure -->
+			<section class="chapter" aria-labelledby="ch-aventure">
+				<div class="wrap">
+					<Chapter id="ch-aventure" label="1" guide={art.robot}>
+						<Draft>Quatre façons d'entrer dans l'histoire</Draft>
+						<p slot="lead">{brand.gamePitch}</p>
+					</Chapter>
+
+					<ul class="supports">
+						{supports.map((s, i) => (
+							<li class="support reveal">
+								<figure>
+									<Image src={s.image} alt={`${s.title} Ki-tämi`} widths={[400, 640, 828]} sizes="(min-width: 64rem) 34rem, (min-width: 48rem) 45vw, 92vw" loading="lazy" />
+									<figcaption>
+										<span class="support-n" aria-hidden="true">{i + 1}</span>
+										<h3>{s.title}</h3>
+										<p>{s.text}</p>
+									</figcaption>
+								</figure>
+							</li>
+						))}
+					</ul>
+
+					<div class="facts-row reveal">
+						<p>{gameFacts.structure}</p>
+						<p>{gameFacts.players} {gameFacts.solo}</p>
+					</div>
+					<p class="more"><a href={links.jeu}><Draft>Découvrir le jeu en détail</Draft> <span aria-hidden="true">→</span></a></p>
+				</div>
+			</section>
+
+			<!-- ============================================================ Entracte : vidéos -->
+			<section class="chapter chapter--interlude" aria-labelledby="ch-videos">
+				<div class="wrap">
+					<Chapter id="ch-videos" label="Entracte" guide={art.sketches.tomAmazed} sketch side="left">
+						<Draft>Ki-tämi en vidéo</Draft>
+					</Chapter>
+					<ul class="videos">
+						{videoCards.map((v) => (
+							<li class="reveal">
+								<a
+									class="video"
+									href={v.src}
+									data-video-trigger
+									data-video-label={v.label}
+									data-video-poster={v.posterUrl}
+									data-video-width={v.width}
+									data-video-height={v.height}
+								>
+									<Image src={v.poster} alt="" widths={[400, 700, 1000]} sizes="(min-width: 48rem) 30rem, 92vw" loading="lazy" />
+									<span class="video-play" aria-hidden="true">
+										<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+									</span>
+									<span class="video-label">{v.label}<span class="sr-only"> (vidéo)</span></span>
+								</a>
+							</li>
+						))}
+					</ul>
+					<Todo>{unknowns.videoMeta} Nécessaires aux résultats vidéo de Google (VideoObject.uploadDate, duration).</Todo>
+				</div>
+			</section>
+
+			<!-- ============================================================ Chapitre 2 : pourquoi -->
+			<section class="chapter" aria-labelledby="ch-pourquoi">
+				<div class="wrap">
+					<Chapter id="ch-pourquoi" label="2" guide={art.fleur}>
+						<Draft>Pourquoi entre 4 et 10 ans ?</Draft>
+					</Chapter>
+
+					<ol class="reasons">
+						{reasons.map((r, i) => (
+							<li class="reveal"><span class="reason-n" aria-hidden="true">{i + 1}</span><p>{r}</p></li>
+						))}
+					</ol>
+
+					<div class="cps reveal">
+						<h3><Draft>Les compétences psychosociales, socle de la santé mentale positive</Draft></h3>
+						<ul class="cps-families">
+							{cpsFamilies.map((f) => (
+								<li><h4>{f.title}</h4><p>{f.text}</p></li>
+							))}
+						</ul>
+						<blockquote class="impact">
+							<p>{cpsImpact.text}</p>
+							<footer>
+								Sources&nbsp;:{' '}
+								{cpsImpact.sources.map((s, i) => (
+									<>{i > 0 && ' ; '}<a href={s.href} target="_blank" rel="noopener">{s.label}</a></>
+								))}
+							</footer>
+						</blockquote>
+						<p class="cause">{cpsImpact.nationalCause}</p>
+					</div>
+					<p class="more"><a href={links.cps}><Draft>Tout comprendre des CPS</Draft> <span aria-hidden="true">→</span></a></p>
+				</div>
+			</section>
+
+			<!-- ============================================================ Chapitre 3 : la méthode -->
+			<section class="chapter" aria-labelledby="ch-methode">
+				<div class="wrap">
+					<Chapter id="ch-methode" label="3" guide={art.sketches.kitami} sketch side="left">
+						<Draft>Une méthode née de la recherche</Draft>
+						<p slot="lead">{brand.approachPitch}</p>
+					</Chapter>
+
+					<ol class="pillars">
+						{pillars.map((p) => (
+							<li class="pillar reveal">
+								<Image src={p.sketch} alt="" class="pillar-sketch" widths={[160, 320]} sizes="8rem" loading="lazy" />
+								<div>
+									<h3><span class="pillar-n" aria-hidden="true">{p.n}</span>{p.title}</h3>
+									<p>{p.text}</p>
+									{p.sources.length > 0 && (
+										<p class="cite">
+											Sources&nbsp;:{' '}
+											{p.sources.map((s, i) => (
+												<>{i > 0 && ' ; '}<a href={s.href} target="_blank" rel="noopener">{s.label}</a></>
+											))}
+										</p>
+									)}
+								</div>
+							</li>
+						))}
+					</ol>
+
+					<aside class="screens reveal" aria-labelledby="screens-title">
+						<h3 id="screens-title"><Draft>Et les écrans ?</Draft></h3>
+						<div class="screens-grid">
+							<div>
+								<p class="screens-big"><Draft>10 à 12 minutes, une fois par semaine.</Draft></p>
+								<p>{gameFacts.sessionVideo} {gameFacts.sessionBoard}</p>
+								<p>{gameFacts.hybrid}</p>
+							</div>
+							<div>
+								<ul>{screenGuidance.points.map((pt) => <li>{pt}</li>)}</ul>
+								<p class="cite">Source&nbsp;: <a href={screenGuidance.source.href} target="_blank" rel="noopener">{screenGuidance.source.label}</a></p>
+							</div>
+						</div>
+					</aside>
+					<p class="more"><a href={links.approche}><Draft>Lire notre approche</Draft> <span aria-hidden="true">→</span></a></p>
+				</div>
+			</section>
+
+			<!-- ============================================================ Chapitre 4 : la confiance -->
+			<section class="chapter" aria-labelledby="ch-confiance">
+				<div class="wrap">
+					<Chapter id="ch-confiance" label="4" guide={art.sketches.tomLaugh} sketch>
+						<Draft>Ils nous accompagnent</Draft>
+						<p slot="lead">{gameFacts.difference}</p>
+					</Chapter>
+
+					{partnerGroups.map((g) => (
+						<div class="partners-group reveal">
+							<h3>{g.label}</h3>
+							<ul class="partners">
+								{partners.filter((p) => p.kind === g.kind).map((p) => (
+									<li class:list={['plate', { 'plate--dark': darkPlate.has(p.name) }]}>
+										<Image src={p.logo} alt={p.name} widths={[240, 480]} sizes="10rem" loading="lazy" />
+									</li>
+								))}
+							</ul>
+						</div>
+					))}
+					<Todo>{unknowns.testimonials} {unknowns.pressQuotes} Ce chapitre est l'endroit naturel pour 2-3 témoignages réels.</Todo>
+				</div>
+			</section>
+
+			<!-- ============================================================ Chapitre 5 : l'équipe -->
+			<section class="chapter" aria-labelledby="ch-equipe">
+				<div class="wrap">
+					<Chapter id="ch-equipe" label="5">
+						<Draft>Les conteurs</Draft>
+						<p slot="lead">{brand.studioPitch}</p>
+					</Chapter>
+
+					<ul class="founders">
+						{founders.map((m) => (
+							<li class="founder reveal">
+								<Image src={m.photo} alt={m.name} width={240} height={240} densities={[1, 2]} loading="lazy" />
+								<div>
+									<h3>{m.name}</h3>
+									<p class="role">{m.role}</p>
+									<p>{m.text}</p>
+								</div>
+							</li>
+						))}
+					</ul>
+					<ul class="crew">
+						{crew.map((m) => (
+							<li class="reveal">
+								<Image src={m.photo} alt={m.name} width={112} height={112} densities={[1, 2]} loading="lazy" />
+								<h3>{m.name}</h3>
+								<p>{m.role}</p>
+							</li>
+						))}
+					</ul>
+					<p class="more"><a href={links.studio}><Draft>Rencontrer le studio Piki &amp; Co</Draft> <span aria-hidden="true">→</span></a></p>
+				</div>
+			</section>
+
+			<!-- ============================================================ Chapitre 6 : la suite -->
+			<section class="chapter chapter--next" aria-labelledby="ch-suite">
+				<div class="wrap">
+					<Chapter id="ch-suite" label="6" guide={art.doudou} side="left">
+						<Draft>La suite de l'histoire s'écrit avec vous</Draft>
+					</Chapter>
+
+					<div class="campaign reveal">
+						<div class="campaign-copy">
+							<p class="campaign-kicker"><Draft>Bientôt sur MyMoojo</Draft></p>
+							<h3><Draft>Donnez vie aux prochains chapitres de Ki-tämi</Draft></h3>
+							<p><Draft>Notre campagne de financement participatif se prépare. Inscrivez-vous pour être prévenu dès l'ouverture et faire partie des premiers à embarquer.</Draft></p>
+							<div class="hero-ctas">
+								<a class="btn" href={links.newsletter}><Draft>Être prévenu du lancement</Draft></a>
+								<a class="btn btn--ghost" href={links.crowdfunding} rel="noopener"><Draft>Voir la page MyMoojo</Draft></a>
+							</div>
+							<Todo>{unknowns.campaign}</Todo>
+						</div>
+					</div>
+
+					<div class="audiences">
+						<article class="audience reveal" aria-labelledby="aud-ecoles">
+							<p class="audience-kicker"><Draft>Enseignants, écoles, collectivités</Draft></p>
+							<h3 id="aud-ecoles"><Draft>Ki-tämi en classe</Draft></h3>
+							<p>{gameFacts.solo}</p>
+							<p>{faq[6].a}</p>
+							<Todo>{unknowns.schoolContact}</Todo>
+						</article>
+						<article class="audience reveal" aria-labelledby="aud-invest">
+							<p class="audience-kicker"><Draft>Investisseurs</Draft></p>
+							<h3 id="aud-invest"><Draft>Une deeptech issue de la recherche publique</Draft></h3>
+							<p><Draft>Ki-tämi valorise dix ans de recherche académique française, menée avec le CNRS et l'Université de Strasbourg. Le projet est financé par le programme France 2030, labellisé DeepTech par Bpifrance en 2025 et lauréat du concours Tango &amp; Scan 2026. La campagne de financement participatif fera naître les prochains chapitres du jeu.</Draft></p>
+							<Todo>{unknowns.raised}</Todo>
+							<Todo>{unknowns.investorContact}</Todo>
+						</article>
+					</div>
+				</div>
+			</section>
+
+			<!-- ============================================================ FAQ -->
+			<section class="chapter" aria-labelledby="ch-faq">
+				<div class="wrap wrap--narrow">
+					<Chapter id="ch-faq" label="Questions des parents">
+						<Draft>Vos questions, nos réponses</Draft>
+					</Chapter>
+					<div class="faq">
+						{faq.map((f) => (
+							<details>
+								<summary>{f.q}</summary>
+								<p>{f.a}</p>
+							</details>
+						))}
+					</div>
+				</div>
+			</section>
+
+			<!-- ============================================================ Journal -->
+			<section class="chapter" aria-labelledby="ch-journal">
+				<div class="wrap">
+					<Chapter id="ch-journal" label="Le journal">
+						<Draft>Pour aller plus loin</Draft>
+					</Chapter>
+					<ul class="posts">
+						{posts.map((p) => (
+							<li class="reveal">
+								<a href={`/propositions/blog/${p.id}/`}>
+									<span class="post-tag">{p.data.tags[0]}</span>
+									<h3>{p.data.title}</h3>
+									<p>{p.data.description}</p>
+									<time datetime={p.data.pubDate.toISOString()}>{fmt(p.data.pubDate)}</time>
+								</a>
+							</li>
+						))}
+					</ul>
+					<p class="more"><a href={links.blog}><Draft>Tous les articles</Draft> <span aria-hidden="true">→</span></a></p>
+				</div>
+			</section>
+
+			<!-- ============================================================ Épilogue -->
+			<section class="finale" aria-labelledby="finale-title">
+				<div class="wrap">
+					<h2 id="finale-title">{brand.ctaTitle}</h2>
+					<a class="btn btn--big" href={links.newsletter}>{brand.ctaLabel}</a>
+				</div>
+			</section>
+		</main>
+
+		<!-- ============================================================ Pied de page -->
+		<footer class="foot">
+			<div class="wrap foot-grid">
+				<div>
+					<a href={links.studio} class="foot-studio" aria-label="Piki & Co, le studio">
+						<Image src={brand.studioLogo} alt="Piki & Co" width={120} densities={[1, 2]} loading="lazy" />
+					</a>
+					<p class="foot-motto">{brand.studioMotto}</p>
+				</div>
+				<nav aria-label="Pages">
+					<ul>
+						<li><a href={links.jeu}>Le jeu</a></li>
+						<li><a href={links.cps}>Les compétences psychosociales</a></li>
+						<li><a href={links.approche}>Notre approche</a></li>
+						<li><a href={links.studio}>Le studio Piki &amp; Co</a></li>
+						<li><a href={links.blog}>Le journal</a></li>
+					</ul>
+				</nav>
+				<nav aria-label="Réseaux sociaux">
+					<ul>
+						{links.socials.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.name}</a></li>)}
+					</ul>
+				</nav>
+			</div>
+			<p class="wrap foot-legal">
+				© {new Date().getFullYear()} Piki&nbsp;&amp;&nbsp;Co ·
+				<a href={links.legal.mentions}>Mentions légales</a> ·
+				<a href={links.legal.privacy}>Politique de confidentialité</a> ·
+				<a href={links.legal.cookies}>Cookies</a>
+			</p>
+		</footer>
+
+		<VideoDialog />
+	</div>
+</PropositionLayout>
+
+<style>
+	@font-face {
+		font-family: 'Caveat Brush';
+		src: url('/assets/fonts/caveatbrush-regular.woff2') format('woff2'),
+			url('/assets/fonts/caveatbrush-regular.woff') format('woff');
+		font-display: swap;
+	}
+
+	/* ---------------------------------------------------------------- Tokens */
+	:global(body) {
+		/* Nuit : violet profond → indigo. Accents pris du logo et des illustrations. */
+		--p1-night-0: #12062a;
+		--p1-night-1: #1d0a3a;
+		--p1-night-2: #2b1252;
+		--p1-ink: #fbf4ff;
+		--p1-muted: #dccbee;
+		--p1-pink: #ff7ac0;
+		--p1-yellow: #ffd84d;
+		--p1-cyan: #7fe3ff;
+		--p1-line: rgb(255 255 255 / 0.14);
+		--p1-display: 'Caveat Brush', 'Comic Sans MS', cursive;
+		--p1-text: 'Montserrat Variable', system-ui, sans-serif;
+		--p1-radius: 1.75rem;
+		--p1-glow: 0 24px 60px -24px rgb(255 122 192 / 0.55);
+
+		--vd-border: 3px solid #fbf4ff;
+		--vd-radius: 1.75rem;
+		--vd-backdrop: rgb(18 6 42 / 0.88);
+		--vd-shadow: 0 24px 60px -24px rgb(255 122 192 / 0.55);
+		--vd-focus: #ffd84d;
+
+		margin: 0;
+		background: var(--p1-night-0);
+		color: var(--p1-ink);
+		font-family: var(--p1-text);
+		font-size: 1.0625rem;
+		line-height: 1.6;
+	}
+	.p1 { position: relative; isolation: isolate; padding-bottom: 4.5rem; }
+
+	/* ---------------------------------------------------------------- Ciel étoilé (CSS seul) */
+	.sky {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		background:
+			radial-gradient(ellipse 80% 50% at 80% 0%, rgb(124 58 237 / 0.28), transparent 70%),
+			radial-gradient(ellipse 70% 60% at 0% 100%, rgb(255 122 192 / 0.16), transparent 70%),
+			linear-gradient(180deg, #1d0a3a 0%, #12062a 55%, #0d0522 100%);
+	}
+	.sky::before,
+	.sky-twinkle {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image:
+			radial-gradient(1.2px 1.2px at 22px 34px, #fff 60%, transparent),
+			radial-gradient(1px 1px at 140px 90px, #ffe9a8 60%, transparent),
+			radial-gradient(1.5px 1.5px at 210px 160px, #fff 60%, transparent),
+			radial-gradient(1px 1px at 70px 200px, #c9f3ff 60%, transparent),
+			radial-gradient(1.2px 1.2px at 260px 40px, #ffd1ea 60%, transparent);
+		background-size: 280px 240px;
+		opacity: 0.55;
+	}
+	.sky-twinkle {
+		display: block;
+		background-image:
+			radial-gradient(1.8px 1.8px at 60px 120px, #fff 60%, transparent),
+			radial-gradient(1.4px 1.4px at 300px 260px, #ffe9a8 60%, transparent),
+			radial-gradient(2px 2px at 180px 330px, #c9f3ff 60%, transparent);
+		background-size: 380px 400px;
+		opacity: 0.8;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.sky-twinkle { animation: p1-twinkle 4.5s ease-in-out infinite alternate; }
+	}
+	@keyframes p1-twinkle { from { opacity: 0.2; } to { opacity: 0.95; } }
+
+	/* ---------------------------------------------------------------- Mise en page */
+	.wrap { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+	.wrap--narrow { width: min(100% - 2rem, 50rem); }
+	.chapter { padding-block: 4.5rem; }
+	@media (min-width: 64rem) { .chapter { padding-block: 7rem; } }
+
+	a { color: var(--p1-cyan); }
+	a:focus-visible, summary:focus-visible { outline: 3px solid var(--p1-yellow); outline-offset: 3px; border-radius: 0.4rem; }
+
+	/* ---------------------------------------------------------------- Boutons */
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.6rem;
+		min-height: 3.25rem;
+		padding: 0.8rem 1.6rem;
+		border-radius: 999px;
+		background: var(--p1-yellow);
+		color: var(--p1-night-0);
+		font-weight: 700;
+		font-size: 1.02rem;
+		max-width: 100%;
+		text-align: center;
+		text-decoration: none;
+		box-shadow: 0 14px 34px -14px rgb(255 216 77 / 0.7);
+		transition: transform 0.18s ease, box-shadow 0.18s ease;
+	}
+	.btn:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -14px rgb(255 216 77 / 0.85); }
+	.btn--ghost {
+		background: rgb(255 255 255 / 0.08);
+		color: var(--p1-ink);
+		box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.55);
+	}
+	.btn--ghost:hover { background: rgb(255 255 255 / 0.16); box-shadow: inset 0 0 0 2px #fff; }
+	.btn--small { min-height: 2.75rem; padding: 0.5rem 1.1rem; font-size: 0.92rem; }
+	.btn--big { min-height: 4rem; padding: 0.9rem 1.6rem; font-family: var(--p1-display); font-weight: 400; font-size: clamp(1.5rem, 5vw, 1.8rem); }
+	@media (min-width: 48rem) { .btn--big { padding-inline: 2.4rem; } }
+	.play-dot {
+		width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--p1-pink);
+		clip-path: none; position: relative; flex-shrink: 0;
+	}
+	.play-dot::after {
+		content: ''; position: absolute; inset: 0.45rem 0.4rem 0.45rem 0.6rem;
+		background: var(--p1-night-0); clip-path: polygon(0 0, 100% 50%, 0 100%);
+	}
+	.more { margin-top: 2rem; }
+	.more a {
+		display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem;
+		font-weight: 650; color: var(--p1-yellow); text-decoration: none;
+		border-bottom: 2px solid rgb(255 216 77 / 0.4);
+	}
+	.more a:hover { border-bottom-color: var(--p1-yellow); }
+
+	/* ---------------------------------------------------------------- En-tête */
+	.top {
+		display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+		width: min(100% - 2rem, 90rem); margin-inline: auto; padding-block: 0.75rem;
+	}
+	.top-logo img { width: 7rem; height: auto; }
+	.top-nav { display: none; }
+	.top-nav ul { display: flex; gap: 0.25rem; list-style: none; padding: 0; }
+	.top-nav a {
+		display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.85rem;
+		border-radius: 999px; color: var(--p1-muted); text-decoration: none; font-weight: 550; font-size: 0.95rem;
+	}
+	.top-nav a:hover { color: var(--p1-ink); background: rgb(255 255 255 / 0.08); }
+	@media (min-width: 60rem) {
+		.top-nav { display: block; }
+		.top-logo img { width: 8.5rem; }
+	}
+
+	/* ---------------------------------------------------------------- Couverture */
+	.hero { position: relative; }
+	.hero-art img { width: 100%; height: auto; }
+	.hero-copy { width: min(100% - 2rem, 40rem); margin: 2rem auto 0; text-align: center; }
+	h1 { font-weight: 400; }
+	.h1-big {
+		display: block;
+		font-family: var(--p1-display);
+		font-size: clamp(2.75rem, 9vw, 5rem);
+		line-height: 0.98;
+		color: var(--p1-ink);
+		text-shadow: 0 4px 30px rgb(255 122 192 / 0.35);
+		text-wrap: balance;
+	}
+	.h1-sub {
+		display: block; margin-top: 1rem;
+		font-family: var(--p1-text); font-weight: 550;
+		font-size: clamp(1.05rem, 2.2vw, 1.3rem); line-height: 1.45; color: var(--p1-muted);
+		text-wrap: pretty;
+	}
+	.hero-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1.75rem; }
+	.hero-note { margin-top: 1rem; font-size: 0.88rem; color: var(--p1-muted); }
+
+	/* Grand écran : l'image occupe toute la largeur sans recadrage (ratio d'origine) et le texte se pose
+	   dans la seule zone libre de l'illustration : le ciel en haut à droite, au-dessus du bras de Ki-tämi
+	   (≈ 45-100 % en largeur, 0-36 % en hauteur, relevé sur LandingPage.webp). En dessous de 80rem cette
+	   zone est trop petite pour le texte : il passe sous l'image. */
+	@media (min-width: 80rem) {
+		.hero { aspect-ratio: 1600 / 1040; }
+		.hero-art, .hero-art :global(picture) { position: absolute; inset: 0; }
+		.hero-art img { width: 100%; height: 100%; object-fit: cover; }
+		.hero::after {
+			content: ''; position: absolute; inset: 0; pointer-events: none;
+			background: radial-gradient(ellipse 60% 45% at 80% 0%, rgb(18 6 42 / 0.75), rgb(18 6 42 / 0.35) 60%, transparent 85%);
+		}
+		.hero-copy {
+			position: absolute; z-index: 1; top: 2.5%; right: 2.5%;
+			width: 50%; max-width: 62rem; margin: 0; padding: 1.25rem 1.75rem 1.5rem;
+			text-align: left;
+			border-radius: var(--p1-radius);
+			background: rgb(18 6 42 / 0.62);
+			backdrop-filter: blur(8px);
+			box-shadow: inset 0 0 0 1px var(--p1-line);
+		}
+		.h1-big { font-size: clamp(3.4rem, 3.9vw, 4.6rem); }
+		.h1-sub { margin-top: 0.6rem; font-size: clamp(1.02rem, 1.1vw, 1.25rem); }
+		.hero-ctas { justify-content: flex-start; margin-top: 1.1rem; }
+		.hero-note { display: none; }
+	}
+
+	/* ---------------------------------------------------------------- Repères */
+	.stats-band { padding-top: 3rem; }
+	.stats {
+		list-style: none; padding: 0;
+		width: min(100% - 2rem, 72rem); margin-inline: auto;
+		display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+	}
+	.stat {
+		display: flex; flex-direction: column; gap: 0.3rem;
+		padding: 1.25rem 1.35rem; border-radius: 1.25rem;
+		background: rgb(43 18 82 / 0.6); box-shadow: inset 0 0 0 1px var(--p1-line);
+	}
+	.stat strong { font-family: var(--p1-display); font-weight: 400; font-size: 1.75rem; line-height: 1.1; color: var(--p1-pink); }
+	.stat span { font-size: 0.92rem; color: var(--p1-muted); }
+
+	/* ---------------------------------------------------------------- Chapitre 1 */
+	.supports { list-style: none; padding: 0; display: grid; gap: 1.5rem; }
+	@media (min-width: 48rem) { .supports { grid-template-columns: repeat(2, 1fr); } }
+	.support figure {
+		height: 100%; overflow: hidden; border-radius: var(--p1-radius);
+		background: var(--p1-night-2); box-shadow: inset 0 0 0 1px var(--p1-line), var(--p1-glow);
+	}
+	.support img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+	.support figcaption { position: relative; padding: 1.5rem 1.5rem 1.75rem; }
+	.support-n {
+		position: absolute; top: -1.6rem; right: 1.25rem;
+		display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 50%;
+		background: var(--p1-yellow); color: var(--p1-night-0);
+		font-family: var(--p1-display); font-size: 1.7rem;
+	}
+	.support h3 { font-family: var(--p1-display); font-weight: 400; font-size: 1.9rem; line-height: 1.1; }
+	.support p { margin-top: 0.6rem; color: var(--p1-muted); }
+	.facts-row {
+		display: grid; gap: 1rem; margin-top: 2rem; padding: 1.5rem; border-radius: var(--p1-radius);
+		border: 2px dashed rgb(127 227 255 / 0.4); color: var(--p1-muted);
+	}
+	@media (min-width: 48rem) { .facts-row { grid-template-columns: 1fr 1fr; gap: 2rem; padding: 2rem; } }
+
+	/* ---------------------------------------------------------------- Entracte */
+	.chapter--interlude {
+		background: linear-gradient(180deg, transparent, rgb(255 122 192 / 0.08) 30%, rgb(127 227 255 / 0.06) 70%, transparent);
+	}
+	.videos { list-style: none; padding: 0; display: grid; gap: 1.5rem; }
+	@media (min-width: 48rem) { .videos { grid-template-columns: repeat(2, minmax(0, 26rem)); justify-content: center; } }
+	.video {
+		position: relative; display: grid; place-items: center; overflow: hidden;
+		aspect-ratio: 1; border-radius: var(--p1-radius); text-decoration: none; color: var(--p1-ink);
+		box-shadow: 0 0 0 3px var(--p1-ink), var(--p1-glow);
+	}
+	.video img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+	.video:hover img { transform: scale(1.04); }
+	.video-play {
+		position: relative; display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%;
+		background: var(--p1-pink); color: var(--p1-night-0); box-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.6);
+		transition: transform 0.2s ease;
+	}
+	.video:hover .video-play, .video:focus-visible .video-play { transform: scale(1.1); }
+	.video-label {
+		position: absolute; inset: auto 0 0 0; padding: 0.9rem 1rem;
+		background: linear-gradient(transparent, rgb(18 6 42 / 0.92) 45%);
+		font-family: var(--p1-display); font-size: 1.5rem; text-align: center;
+	}
+	.video:focus-visible { outline: 3px solid var(--p1-yellow); outline-offset: 4px; }
+
+	/* ---------------------------------------------------------------- Chapitre 2 */
+	.reasons { list-style: none; padding: 0; display: grid; gap: 1rem; counter-reset: none; }
+	@media (min-width: 56rem) { .reasons { grid-template-columns: repeat(3, 1fr); } }
+	.reasons li {
+		display: flex; gap: 1rem; align-items: flex-start;
+		padding: 1.5rem; border-radius: var(--p1-radius);
+		background: rgb(43 18 82 / 0.55); box-shadow: inset 0 0 0 1px var(--p1-line);
+		font-size: 1.08rem;
+	}
+	.reason-n {
+		flex-shrink: 0; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+		background: var(--p1-cyan); color: var(--p1-night-0); font-family: var(--p1-display); font-size: 1.5rem;
+	}
+	.cps { margin-top: 3rem; }
+	.cps h3 { font-family: var(--p1-display); font-weight: 400; font-size: clamp(1.8rem, 3.5vw, 2.5rem); line-height: 1.1; text-wrap: balance; }
+	.cps-families { list-style: none; padding: 0; margin-top: 1.5rem; display: grid; gap: 1rem; }
+	@media (min-width: 48rem) { .cps-families { grid-template-columns: repeat(3, 1fr); } }
+	.cps-families li { padding: 1.25rem 1.35rem; border-left: 4px solid var(--p1-pink); background: rgb(255 255 255 / 0.04); border-radius: 0 1rem 1rem 0; }
+	.cps-families h4 { font-size: 1.05rem; font-weight: 700; }
+	.cps-families p { margin-top: 0.4rem; color: var(--p1-muted); font-size: 0.97rem; }
+	.impact {
+		margin-top: 1.75rem; padding: 1.75rem; border-radius: var(--p1-radius);
+		background: linear-gradient(135deg, rgb(255 122 192 / 0.2), rgb(127 227 255 / 0.12));
+		box-shadow: inset 0 0 0 1px var(--p1-line);
+	}
+	.impact p { font-size: clamp(1.15rem, 2.2vw, 1.4rem); font-weight: 600; line-height: 1.45; }
+	.impact footer, .cite { margin-top: 0.75rem; font-size: 0.85rem; color: var(--p1-muted); }
+	.cause { margin-top: 1rem; color: var(--p1-muted); }
+
+	/* ---------------------------------------------------------------- Chapitre 3 */
+	.pillars { list-style: none; padding: 0; display: grid; gap: 1.25rem; }
+	.pillar {
+		display: grid; grid-template-columns: 5.5rem 1fr; gap: 1.25rem; align-items: start;
+		padding: 1.5rem; border-radius: var(--p1-radius);
+		background: rgb(43 18 82 / 0.55); box-shadow: inset 0 0 0 1px var(--p1-line);
+	}
+	@media (min-width: 48rem) { .pillar { grid-template-columns: 9rem 1fr; padding: 2rem; gap: 2rem; } }
+	.pillar-sketch { width: 100%; height: auto; }
+	.pillar h3 { display: flex; align-items: center; gap: 0.75rem; font-family: var(--p1-display); font-weight: 400; font-size: clamp(1.7rem, 3vw, 2.2rem); line-height: 1.1; }
+	.pillar-n {
+		flex-shrink: 0; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+		background: var(--p1-pink); color: var(--p1-night-0); font-size: 1.4rem;
+	}
+	.pillar p { margin-top: 0.6rem; color: var(--p1-muted); }
+	.screens {
+		margin-top: 2rem; padding: 1.75rem; border-radius: var(--p1-radius);
+		background: var(--p1-ink); color: var(--p1-night-1);
+	}
+	.screens h3 { font-family: var(--p1-display); font-weight: 400; font-size: 2.2rem; line-height: 1.1; color: #6b1f8f; }
+	.screens-grid { display: grid; gap: 1.5rem; margin-top: 1rem; }
+	@media (min-width: 56rem) { .screens-grid { grid-template-columns: 1.2fr 1fr; gap: 2.5rem; } .screens { padding: 2.5rem; } }
+	.screens-big { font-weight: 750; font-size: 1.35rem; line-height: 1.3; color: #3a1260; }
+	.screens p + p { margin-top: 0.75rem; }
+	.screens ul { padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+	.screens .cite { color: #4c3a5c; }
+	.screens a { color: #5a1f86; }
+	.screens a:focus-visible { outline-color: #6b1f8f; }
+
+	/* ---------------------------------------------------------------- Chapitre 4 */
+	.partners-group + .partners-group { margin-top: 2rem; }
+	.partners-group h3 { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--p1-muted); }
+	.partners { list-style: none; padding: 0; margin-top: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+	.plate {
+		display: grid; place-items: center; width: 10.5rem; height: 6rem; padding: 0.9rem 1.1rem;
+		border-radius: 1rem; background: #fff;
+	}
+	.plate--dark { background: rgb(43 18 82 / 0.75); box-shadow: inset 0 0 0 1px var(--p1-line); }
+	.plate img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+
+	/* ---------------------------------------------------------------- Chapitre 5 */
+	.founders { list-style: none; padding: 0; display: grid; gap: 1.25rem; }
+	@media (min-width: 56rem) { .founders { grid-template-columns: 1fr 1fr; } }
+	.founder {
+		display: grid; grid-template-columns: 1fr; gap: 1.25rem; align-items: center;
+		padding: 1.5rem; border-radius: var(--p1-radius); background: rgb(43 18 82 / 0.55); box-shadow: inset 0 0 0 1px var(--p1-line);
+	}
+	@media (min-width: 30rem) { .founder { grid-template-columns: 6.5rem 1fr; } }
+	.founder img { width: 6.5rem; height: 6.5rem; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--p1-pink); }
+	.founder h3 { font-size: 1.15rem; font-weight: 700; }
+	.role, .crew p { color: var(--p1-yellow); font-size: 0.88rem; font-weight: 600; }
+	.founder p:last-child { margin-top: 0.4rem; color: var(--p1-muted); font-size: 0.95rem; }
+	.crew {
+		list-style: none; padding: 0; margin-top: 2rem;
+		display: grid; gap: 1.5rem 1rem; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+		text-align: center;
+	}
+	.crew img { width: 5.5rem; height: 5.5rem; margin: 0 auto 0.6rem; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--p1-line); }
+	.crew h3 { font-size: 0.95rem; font-weight: 650; line-height: 1.3; }
+	.crew p { margin-top: 0.2rem; font-size: 0.8rem; color: var(--p1-muted); font-weight: 500; }
+
+	/* ---------------------------------------------------------------- Chapitre 6 */
+	.chapter--next {
+		background: radial-gradient(ellipse 80% 70% at 50% 30%, rgb(91 31 122 / 0.6), transparent 75%);
+	}
+	.campaign {
+		padding: 2rem 1.5rem; border-radius: 2rem; text-align: center;
+		background: linear-gradient(140deg, #5b1f7a, #2b1252 55%, #1d0a3a);
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2), 0 30px 80px -30px rgb(255 122 192 / 0.6);
+	}
+	@media (min-width: 48rem) { .campaign { padding: 3.5rem; } }
+	.campaign-copy { max-width: 42rem; margin-inline: auto; }
+	.campaign-kicker, .audience-kicker { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--p1-pink); }
+	.campaign h3 { margin-top: 0.5rem; font-family: var(--p1-display); font-weight: 400; font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.05; text-wrap: balance; }
+	.campaign p { margin-top: 1rem; color: var(--p1-muted); }
+	.campaign :global(.todo-maintainer) { margin-inline: auto; }
+	.audiences { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+	@media (min-width: 56rem) { .audiences { grid-template-columns: 1fr 1fr; } }
+	.audience { padding: 1.75rem; border-radius: var(--p1-radius); background: rgb(43 18 82 / 0.55); box-shadow: inset 0 0 0 1px var(--p1-line); }
+	.audience h3 { margin-top: 0.4rem; font-family: var(--p1-display); font-weight: 400; font-size: 2rem; line-height: 1.1; }
+	.audience p:not(.audience-kicker) { margin-top: 0.75rem; color: var(--p1-muted); }
+
+	/* ---------------------------------------------------------------- FAQ */
+	.faq { display: grid; gap: 0.75rem; }
+	.faq details { border-radius: 1.25rem; background: rgb(43 18 82 / 0.55); box-shadow: inset 0 0 0 1px var(--p1-line); }
+	.faq summary {
+		display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+		min-height: 3.5rem; padding: 1rem 1.25rem; cursor: pointer; list-style: none; font-weight: 650;
+	}
+	.faq summary::-webkit-details-marker { display: none; }
+	.faq summary::after { content: '+'; flex-shrink: 0; font-size: 1.6rem; line-height: 1; color: var(--p1-yellow); transition: transform 0.2s; }
+	.faq details[open] summary::after { transform: rotate(45deg); }
+	.faq details p { padding: 0 1.25rem 1.25rem; color: var(--p1-muted); }
+
+	/* ---------------------------------------------------------------- Journal */
+	.posts { list-style: none; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+	.posts a {
+		display: flex; flex-direction: column; gap: 0.6rem; height: 100%; padding: 1.5rem; border-radius: var(--p1-radius);
+		background: rgb(43 18 82 / 0.55); box-shadow: inset 0 0 0 1px var(--p1-line); color: inherit; text-decoration: none;
+		transition: transform 0.2s ease, background 0.2s ease;
+	}
+	.posts a:hover { transform: translateY(-3px); background: rgb(43 18 82 / 0.85); }
+	.post-tag { align-self: flex-start; padding: 0.15rem 0.65rem; border-radius: 999px; background: rgb(127 227 255 / 0.15); color: var(--p1-cyan); font-size: 0.78rem; font-weight: 650; }
+	.posts h3 { font-size: 1.1rem; line-height: 1.35; font-weight: 700; }
+	.posts p { flex: 1; color: var(--p1-muted); font-size: 0.93rem; }
+	.posts time { font-size: 0.8rem; color: var(--p1-muted); }
+
+	/* ---------------------------------------------------------------- Épilogue */
+	.finale { padding: 5rem 0 6rem; text-align: center; }
+	.finale h2 {
+		font-family: var(--p1-display); font-weight: 400; font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1.02;
+		max-width: 16ch; margin: 0 auto 2rem; text-wrap: balance;
+	}
+
+	/* ---------------------------------------------------------------- Pied de page */
+	.foot { border-top: 1px solid var(--p1-line); padding-top: 3rem; background: rgb(13 5 34 / 0.7); }
+	.foot-grid { display: grid; gap: 2rem; }
+	@media (min-width: 48rem) { .foot-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
+	.foot-studio img { width: 7.5rem; height: auto; background: #fff; border-radius: 1rem; padding: 0.6rem; }
+	.foot-motto { margin-top: 0.75rem; font-family: var(--p1-display); font-size: 1.5rem; }
+	.foot ul { list-style: none; padding: 0; display: grid; gap: 0.1rem; }
+	.foot nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--p1-muted); text-decoration: none; }
+	.foot nav a:hover { color: var(--p1-ink); text-decoration: underline; }
+	.foot-legal { padding-block: 2rem 1rem; font-size: 0.85rem; color: var(--p1-muted); }
+	.foot-legal a { color: inherit; display: inline-block; padding-block: 0.6rem; }
+
+	/* ---------------------------------------------------------------- Apparitions au défilement */
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			.reveal {
+				animation: p1-rise linear both;
+				animation-timeline: view();
+				animation-range: entry 0% entry 55%;
+			}
+		}
+	}
+	@keyframes p1-rise {
+		from { opacity: 0; transform: translateY(2.5rem) scale(0.98); }
+		to { opacity: 1; transform: none; }
+	}
+</style>
