@@ -79,6 +79,18 @@ const glossaryLd = {
 const jsonLd = [game(heroImageUrl), faqPage(faq), ...videoLd, glossaryLd];
 
 const founders = team.slice(0, 2);
+
+// Livret et application partagent le même texte dans facts.ts : une seule carte, deux visuels.
+const supportCards = [
+	{ key: 'video', items: [supports[0]], text: supports[0].text },
+	{ key: 'adulte', items: [supports[1], supports[2]], text: supports[1].text },
+	{ key: 'plateau', items: [supports[3]], text: supports[3].text },
+];
+
+// Préchargement des polices visibles au-dessus de la ligne de flottaison (même fichier que celui des
+// @font-face fontsource : Vite déduplique par contenu, le navigateur ne le télécharge qu'une fois).
+import fontHead from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import fontBody from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
 ---
 <PropositionLayout
 	n={6}
@@ -88,6 +100,10 @@ const founders = team.slice(0, 2);
 	description="CPS, écrans, anglais dès 4 ans : des réponses claires et sourcées pour parents et enseignants, et Ki-tämi, le jeu multi-support des 4-10 ans."
 	jsonLd={jsonLd}
 >
+	<Fragment slot="head">
+		<link rel="preload" href={fontHead} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={fontBody} as="font" type="font/woff2" crossorigin />
+	</Fragment>
 	<div class="hub">
 		<!-- ============================================================ En-tête -->
 		<header class="top">
@@ -110,7 +126,7 @@ const founders = team.slice(0, 2);
 			<!-- ============================================================ Hero -->
 			<section class="hero" aria-labelledby="hero-title">
 				<div class="hero-text">
-					<p class="kicker kicker--brush"><Draft>Le guide des parents et des enseignants</Draft></p>
+					<p class="kicker"><Draft>Le guide des parents et des enseignants</Draft></p>
 					<h1 id="hero-title"><Draft>Compétences psychosociales des 4-10&nbsp;ans&nbsp;: les comprendre, et les développer en jouant… en anglais</Draft></h1>
 					<div class="answer answer--hero">
 						<p><strong class="answer-label"><Draft>En bref</Draft></strong> {faq[0].a}</p>
@@ -269,11 +285,15 @@ const founders = team.slice(0, 2);
 					<p class="lead">{brand.gamePitch}</p>
 
 					<ul class="supports">
-						{supports.map((s, i) => (
-							<li class="support">
-								<Image src={s.image} alt="" widths={[360, 720]} sizes="(min-width: 64rem) 16rem, (min-width: 40rem) 45vw, 92vw" />
-								<h3>{s.title}</h3>
-								{(i === 0 || s.text !== supports[i - 1].text) && <p>{s.text}</p>}
+						{supportCards.map((c) => (
+							<li class:list={['support', { 'support--duo': c.items.length > 1 }]}>
+								<div class="support-imgs">
+									{c.items.map((s) => (
+										<Image src={s.image} alt="" widths={[360, 720]} sizes={c.items.length > 1 ? '(min-width: 64rem) 11rem, (min-width: 40rem) 45vw, 46vw' : '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw'} />
+									))}
+								</div>
+								<h3>{c.items.map((s, i) => <>{i > 0 && <span class="support-plus" aria-hidden="true"> + </span>}<span class="support-name">{s.title}</span></>)}</h3>
+								<p>{c.text}</p>
 							</li>
 						))}
 					</ul>
@@ -314,7 +334,7 @@ const founders = team.slice(0, 2);
 					<h3 class="partners-title"><Draft>Ils nous accompagnent</Draft></h3>
 					<ul class="partners">
 						{partners.map((p) => (
-							<li><Image src={p.logo} alt={p.name} width={220} widths={[220, 440]} sizes="11rem" /></li>
+							<li class={`partner partner--${p.surface}`}><Image src={p.logo} alt={p.name} width={220} widths={[220, 440]} sizes="11rem" /></li>
 						))}
 					</ul>
 					<p class="proof-more"><a href={links.studio}><Draft>Découvrir le studio Piki&nbsp;&amp;&nbsp;Co et son équipe</Draft> →</a></p>
@@ -469,6 +489,25 @@ const founders = team.slice(0, 2);
 		src: url('/assets/fonts/caveatbrush-regular.woff2') format('woff2');
 		font-display: swap;
 	}
+	/* Fallbacks ajustés aux métriques des polices web (lues avec @capsizecss/unpack sur les woff2 latin :
+	   Bricolage upm 1000, asc 930, desc 270, xWidthAvg 495 ; Montserrat asc 968, desc 251, xWidthAvg 488 ;
+	   Arial xWidthAvg 904/2048) : le passage fallback → police web ne décale plus le texte (CLS). */
+	@font-face {
+		font-family: 'Bricolage Fallback';
+		src: local('Arial'), local('Arimo'), local('Liberation Sans');
+		size-adjust: 112.14%;
+		ascent-override: 82.93%;
+		descent-override: 24.08%;
+		line-gap-override: 0%;
+	}
+	@font-face {
+		font-family: 'Montserrat Fallback';
+		src: local('Arial'), local('Arimo'), local('Liberation Sans');
+		size-adjust: 110.56%;
+		ascent-override: 87.55%;
+		descent-override: 22.7%;
+		line-gap-override: 0%;
+	}
 
 	/* ------------------------------------------------------------ Tokens
 	   Contrastes mesurés (WCAG) : ink/bg 16.9 · muted/bg 7.8 · purple/white 7.9 · ink sur rose 8.3,
@@ -490,8 +529,8 @@ const founders = team.slice(0, 2);
 		--on-dark: #e9dcf3;
 		--on-dark-muted: #c9b8d6;
 		--radius: 1.25rem;
-		--f-head: 'Bricolage Grotesque Variable', 'Montserrat Variable', system-ui, sans-serif;
-		--f-body: 'Montserrat Variable', system-ui, sans-serif;
+		--f-head: 'Bricolage Grotesque Variable', 'Bricolage Fallback', system-ui, sans-serif;
+		--f-body: 'Montserrat Variable', 'Montserrat Fallback', system-ui, sans-serif;
 		--f-brush: 'Caveat Brush', cursive;
 		--vd-border: 4px solid #fff;
 		--vd-backdrop: rgb(34 16 47 / 0.88);
@@ -564,7 +603,8 @@ const founders = team.slice(0, 2);
 	.hero-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
 	.hero-art { align-self: center; }
 	.hero-art :global(img) {
-		width: 100%; height: auto; border-radius: 1.75rem; border: 4px solid #fff;
+		width: 100%; height: auto; aspect-ratio: 1600 / 1040; /* art.hero : 1600×1040, boîte réservée avant chargement */
+		border-radius: 1.75rem; border: 4px solid #fff;
 		box-shadow: 0 30px 60px -30px rgb(80 20 110 / 0.6);
 	}
 	.chips { grid-column: 1 / -1; }
@@ -630,8 +670,10 @@ const founders = team.slice(0, 2);
 	.product h2 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); margin-bottom: 0.75rem; }
 	.supports { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 1rem; }
 	.support { padding: 0.75rem 0.75rem 1.1rem; border-radius: 1.5rem; background: var(--surface); border: 1px solid var(--line); }
+	.support-imgs { display: grid; gap: 0.5rem; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 	.support :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 1rem; }
 	.support h3 { font-size: 1.1rem; margin: 0.9rem 0.25rem 0.35rem; }
+	.support-plus { color: var(--purple); }
 	.support p { font-size: 0.92rem; color: var(--muted); margin-inline: 0.25rem; }
 	.sheet { margin-top: 2rem; display: grid; gap: 0.75rem; }
 	.sheet div { padding: 1rem 1.15rem; border-radius: 1rem; background: var(--surface); border: 1px solid var(--line); }
@@ -664,8 +706,13 @@ const founders = team.slice(0, 2);
 	.stats span { font-size: 0.9rem; color: var(--on-dark-muted); }
 	.partners-title { color: #fff; font-size: 1.1rem; margin: 2.5rem 0 1rem; }
 	.partners { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-	.partners li { display: grid; place-items: center; min-height: 5.5rem; padding: 0.9rem; border-radius: 1rem; background: rgb(255 255 255 / 0.07); }
+	/* Tuile selon facts.partners[i].surface : fond sur lequel le fichier fourni se lit. */
+	.partner { display: grid; place-items: center; min-height: 5.5rem; padding: 0.9rem; border-radius: 1rem; }
+	.partner--dark { background: rgb(255 255 255 / 0.07); }
+	.partner--light { background: #fff; }
+	.partner--own { padding: 0.4rem; }
 	.partners :global(img) { max-height: 3.5rem; width: auto; max-width: 100%; object-fit: contain; }
+	.partner--own :global(img) { max-height: 4.5rem; border-radius: 0.5rem; }
 	.hub .proof a { color: var(--yellow); }
 	.proof-more { margin-top: 1.75rem; font-weight: 700; }
 
@@ -753,7 +800,8 @@ const founders = team.slice(0, 2);
 	@media (min-width: 40rem) {
 		.why-list { grid-template-columns: repeat(3, 1fr); }
 		.families { grid-template-columns: repeat(3, 1fr); }
-		.supports { grid-template-columns: repeat(2, 1fr); }
+		.supports { grid-template-columns: repeat(2, 1fr); grid-auto-flow: dense; }
+		.support--duo { grid-column: 1 / -1; }
 		.sheet { grid-template-columns: repeat(2, 1fr); }
 		.videos { grid-template-columns: repeat(2, minmax(0, 22rem)); }
 		.stats { grid-template-columns: repeat(2, 1fr); }
@@ -776,10 +824,14 @@ const founders = team.slice(0, 2);
 		.guide { grid-template-columns: 13rem minmax(0, 1fr); }
 		.toc { display: block; position: sticky; top: 1.5rem; align-self: start; padding: 1.1rem; border-radius: 1.25rem; background: var(--surface); border: 1px solid var(--line); font-size: 0.9rem; }
 		.toc-title { font-weight: 800; margin-bottom: 0.5rem; }
-		.toc ol { padding-left: 1.1rem; display: grid; gap: 0.1rem; }
-		.toc a { display: inline-block; padding-block: 0.3rem; color: var(--ink); text-decoration: none; }
+		/* Numéro + libellé en grille : le libellé s'enroule sous lui-même, jamais sous le numéro. */
+		.toc ol { list-style: none; padding: 0; display: grid; gap: 0.1rem; counter-reset: toc; }
+		.toc li { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); align-items: baseline; counter-increment: toc; }
+		.toc li::before { content: counter(toc) '.'; color: var(--purple); font-weight: 800; font-variant-numeric: tabular-nums; }
+		.toc a { display: block; padding-block: 0.3rem; color: var(--ink); text-decoration: none; line-height: 1.35; }
 		.toc a:hover { color: var(--purple); text-decoration: underline; }
-		.supports { grid-template-columns: repeat(4, 1fr); }
+		.supports { grid-template-columns: 1fr 1.6fr 1fr; }
+		.support--duo { grid-column: auto; }
 		.stats { grid-template-columns: repeat(4, 1fr); }
 		.partners { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 		.aud-grid { grid-template-columns: 1fr 1fr; }

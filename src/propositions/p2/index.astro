@@ -17,6 +17,8 @@ import PropositionLayout from '../shared/PropositionLayout.astro';
 import Draft from '../shared/Draft.astro';
 import Todo from '../shared/Todo.astro';
 import VideoDialog from '../shared/VideoDialog.astro';
+// Préchargement de la police du h1 (sous-ensemble latin seulement) : même fichier que celui référencé par opsz.css.
+import frauncesLatin from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
 import {
 	brand, links, stats, partners, supports, gameFacts, reasons, pillars, cpsFamilies, cpsSix,
 	cpsImpact, screenGuidance, faq, videos, art, team, unknowns, type Citation,
@@ -73,6 +75,7 @@ const schoolsAnswer = faq.find((f) => f.q.startsWith('Comment les écoles'))!.a;
 	description="Ki-tämi, jeu narratif multi-support issu de la recherche (CNRS, Université de Strasbourg) : compétences psychosociales et éveil à l'anglais, 4-10 ans."
 	jsonLd={jsonLd}
 >
+	<link slot="head" rel="preload" href={frauncesLatin} as="font" type="font/woff2" crossorigin />
 	<div class="p2">
 		<header class="mast">
 			<a class="mast-logo" href="/propositions/2/">
@@ -147,7 +150,6 @@ const schoolsAnswer = faq.find((f) => f.q.startsWith('Comment les écoles'))!.a;
 				</header>
 				<div class="sec-body">
 					<p class="lede"><strong>{faq[0].a}</strong></p>
-					<p>{cpsImpact.nationalCause}</p>
 
 					<ol class="families">
 						{cpsFamilies.map((f) => (
@@ -278,7 +280,7 @@ const schoolsAnswer = faq.find((f) => f.q.startsWith('Comment les écoles'))!.a;
 							<h3 class="partners-kind">{g.kind === 'recherche' ? <Draft>Recherche</Draft> : g.kind === 'financement' ? <Draft>Financement et distinctions</Draft> : <Draft>Écosystème</Draft>}</h3>
 							<ul>
 								{g.items.map((p) => (
-									<li><Image src={p.logo} alt={p.name} height={64} densities={[1, 2]} class="logo" /></li>
+									<li class={`plate-logo plate-logo--${p.surface}`}><Image src={p.logo} alt={p.name} height={56} densities={[1, 2]} class="logo" /></li>
 								))}
 							</ul>
 						</div>
@@ -438,6 +440,25 @@ const schoolsAnswer = faq.find((f) => f.q.startsWith('Comment les écoles'))!.a;
 </PropositionLayout>
 
 <style>
+	/* Valeurs mesurées avec @capsizecss/unpack (déjà dans node_modules) le 2026-11-13 :
+	   Fraunces latin opsz (upm 2000, asc 1956, desc 510, xAvg 1036) vs Georgia (upm 2048, asc 1878, desc 449, xAvg 913) ;
+	   Montserrat latin (upm 1000, asc 968, desc 251, xAvg 488) vs Arial (upm 2048, asc 1854, desc 434, xAvg 913). */
+	@font-face {
+		font-family: 'Fraunces Fallback';
+		src: local('Georgia');
+		size-adjust: 116.2%;
+		ascent-override: 84.17%;
+		descent-override: 21.95%;
+		line-gap-override: 0%;
+	}
+	@font-face {
+		font-family: 'Montserrat Fallback';
+		src: local('Arial'), local('Arial MT'), local('Helvetica');
+		size-adjust: 109.47%;
+		ascent-override: 88.43%;
+		descent-override: 22.93%;
+		line-gap-override: 0%;
+	}
 	@font-face {
 		font-family: 'Caveat Brush';
 		src: url('/assets/fonts/caveatbrush-regular.woff2') format('woff2');
@@ -458,8 +479,9 @@ const schoolsAnswer = faq.find((f) => f.q.startsWith('Comment les écoles'))!.a;
 		--night: #1f0a2e;
 		--night-ink: #f7effc;
 		--night-muted: #cdb8dc;
-		--serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
-		--sans: 'Montserrat Variable', system-ui, sans-serif;
+		/* Repli à métriques ajustées (CLS) : mêmes ascendante/descendante/chasse moyenne que la police web. */
+		--serif: 'Fraunces Variable', 'Fraunces Fallback', Georgia, serif;
+		--sans: 'Montserrat Variable', 'Montserrat Fallback', Arial, sans-serif;
 		--radius: 0.375rem;
 
 		/* Grille éditoriale : marge | rail (numéro de section) | colonne de texte | respiration | marge */
@@ -573,8 +595,15 @@ const schoolsAnswer = faq.find((f) => f.q.startsWith('Comment les écoles'))!.a;
 		border-block: 1px solid var(--rule);
 		font-size: 0.85rem; font-weight: 600; color: var(--ink);
 	}
-	.creds li { display: flex; align-items: center; gap: 0.5rem; }
-	.creds li::before { content: ''; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--pink-soft); }
+	/* Mobile : pile d'une colonne alignée à gauche, puce à retrait constant ; centré sur une ligne dès 48rem. */
+	.creds { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0.5rem; padding-inline: 1rem; }
+	.creds li { display: grid; grid-template-columns: 0.4rem 1fr; align-items: baseline; gap: 0.6rem; }
+	.creds li::before { content: ''; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--pink-soft); transform: translateY(-0.1em); }
+	@media (min-width: 48rem) {
+		.creds { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.5rem; }
+		.creds li { display: flex; align-items: center; gap: 0.5rem; }
+		.creds li::before { transform: none; }
+	}
 
 	.brief {
 		max-width: 52rem; margin: 3rem auto 0; padding: 1.5rem 1.25rem;
@@ -708,15 +737,23 @@ const schoolsAnswer = faq.find((f) => f.q.startsWith('Comment les écoles'))!.a;
 	.sec-head--night .kicker { color: var(--yellow); }
 	.sec-head--night .sec-no { color: var(--pink-soft); }
 	.stats { list-style: none; padding: 0; display: grid; gap: 1px; background: rgb(255 255 255 / 0.14); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
-	.stats li { background: var(--night); padding: 1.5rem 1.25rem 1.5rem 0; }
-	.stat-v { font-family: var(--serif); font-size: clamp(1.6rem, 1.5vw + 1rem, 2.3rem); line-height: 1.1; font-weight: 500; color: var(--yellow); }
+	.stats li { min-width: 0; background: var(--night); padding: 1.5rem 1.25rem 1.5rem 0; }
+	.stat-v {
+		font-family: var(--serif); font-size: clamp(1.45rem, 0.8vw + 1rem, 1.9rem); line-height: 1.12; font-weight: 500; color: var(--yellow);
+		text-wrap: balance; overflow-wrap: break-word; hyphens: auto;
+	}
 	.stat-l { margin-top: 0.5rem; font-size: 0.92rem; color: var(--night-muted); }
 	@media (min-width: 40rem) { .stats li { padding: 1.5rem 1.5rem; } }
 	.partners { margin-top: 3rem; }
 	.partners-kind { font-family: var(--sans) !important; font-size: 0.75rem !important; font-weight: 700 !important; letter-spacing: 0.14em; text-transform: uppercase; color: var(--night-muted) !important; }
-	.partners ul { list-style: none; padding: 0; margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; align-items: center; }
-	.partners li { display: flex; align-items: center; height: 4rem; }
-	.partners .logo { height: 100%; width: auto; max-width: 11rem; object-fit: contain; }
+	/* Logos : boîte de hauteur constante ; le fond suit facts.partners[i].surface (mesuré). */
+	.partners ul { list-style: none; padding: 0; margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: stretch; }
+	.plate-logo { display: flex; align-items: center; justify-content: center; height: 4.5rem; padding: 0.5rem; border-radius: 0.5rem; }
+	.plate-logo--light { background: #fbf8f3; padding-inline: 0.9rem; }
+	.plate-logo--dark { padding-inline: 0.25rem; }
+	.plate-logo--own { padding: 0; }
+	.plate-logo--own .logo { border-radius: 0.5rem; }
+	.partners .logo { height: 3.5rem; width: auto; max-width: 11rem; object-fit: contain; }
 	.todos-night { margin-top: 2.5rem; }
 
 	/* ------------------------------------------------------------ En classe, investir */

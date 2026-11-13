@@ -11,6 +11,9 @@
  */
 import '@fontsource-variable/baloo-2';
 import '@fontsource-variable/montserrat';
+// Mêmes fichiers que ceux référencés par le CSS fontsource : Vite émet un seul asset haché, pas de double téléchargement.
+import balooLatin from '@fontsource-variable/baloo-2/files/baloo-2-latin-wght-normal.woff2?url';
+import montserratLatin from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 
@@ -45,11 +48,17 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
 	.slice(0, 3);
 
-// Logos fournis sur fond clair (opaques) : posés sur une tuile blanche, les autres (blancs) sur tuile sombre.
-const lightLogos = new Set(['Université de Strasbourg', 'SEMIA Quest for Change', 'Concours Tango & Scan, lauréats 2026']);
+// Logos : tuile selon facts.partners[i].surface (mesuré), et hauteur d'affichage inversement proportionnelle
+// à la racine du rapport largeur/hauteur, pour un poids visuel comparable (un logo carré n'est pas écrasé par un logo large).
+const logoHeight = (p: (typeof partners)[number]) =>
+	Math.min(4.75, Math.max(2.25, 5.2 / Math.sqrt(p.logo.width / p.logo.height))).toFixed(2);
 const year = new Date().getFullYear();
 ---
 <PropositionLayout n={3} title={title} description={description} jsonLd={jsonLd} themeColor="#1c0829" scheme="dark">
+	<Fragment slot="head">
+		<link rel="preload" href={balooLatin} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={montserratLatin} as="font" type="font/woff2" crossorigin />
+	</Fragment>
 
 	<!-- Barre du haut, collante : le bouton d'inscription reste à portée de pouce (en haut : la barre des propositions occupe le bas). -->
 	<header class="top">
@@ -72,7 +81,7 @@ const year = new Date().getFullYear();
 			<div class="hero-copy">
 				<p class="sticker sticker--yellow"><Draft>Bientôt sur MyMoojo</Draft></p>
 				<h1 id="hero-title">
-					<Draft>Ki-tämi, le jeu qui fait grandir les <span class="hl">compétences humaines</span> des 4-10 ans… <span class="hl hl--yellow">en anglais</span></Draft>
+					<Draft>Ki-tämi, le jeu qui fait grandir les <span class="hl">compétences humaines</span> des <span class="nowrap">4‑10 ans…</span> <span class="hl hl--yellow nowrap">en anglais</span></Draft>
 				</h1>
 				<p class="hero-promise">{brand.tagline}.</p>
 				<div class="hero-cta">
@@ -220,8 +229,8 @@ const year = new Date().getFullYear();
 				<h3 class="h3 partners-title"><Draft>Partenaires, financeurs et écosystème</Draft></h3>
 				<ul class="partners">
 					{partners.map((p) => (
-						<li class:list={['partner', { 'partner--light': lightLogos.has(p.name) }]}>
-							<Image src={p.logo} alt={p.name} height={64} densities={[1, 2]} />
+						<li class:list={['partner', `partner--${p.surface}`]} style={`--logo-h: ${logoHeight(p)}rem`}>
+							<Image src={p.logo} alt={p.name} height={96} densities={[1, 2]} />
 						</li>
 					))}
 				</ul>
@@ -409,6 +418,24 @@ const year = new Date().getFullYear();
 		src: url('/assets/fonts/caveatbrush-regular.woff2') format('woff2');
 		font-display: swap;
 	}
+	/* Repli calé sur les métriques réelles (capsize, @capsizecss/unpack sur les woff2 latin, Arial upm 2048 /
+	   xWidthAvg 904) : le texte rendu en Arial occupe la même place que Baloo 2 / Montserrat, le swap ne reflue pas. */
+	@font-face {
+		font-family: 'Baloo 2 Fallback';
+		src: local('Arial'), local('ArialMT');
+		size-adjust: 96.74%;
+		ascent-override: 111.44%;
+		descent-override: 54.17%;
+		line-gap-override: 0%;
+	}
+	@font-face {
+		font-family: 'Montserrat Fallback';
+		src: local('Arial'), local('ArialMT');
+		size-adjust: 110.56%;
+		ascent-override: 87.56%;
+		descent-override: 22.7%;
+		line-gap-override: 0%;
+	}
 
 	/* ---------- Tokens (contrastes mesurés, WCAG) ----------
 	   --text #fbf4ff / --night #1c0829 : 17.46:1 · --muted #d8c3e8 / --night : 11.55:1 · --muted / --surface : 10.28:1
@@ -427,8 +454,8 @@ const year = new Date().getFullYear();
 		--plum: #6b2a8f;
 		--ink-soft: #4a3a55;
 		--radius: 1.5rem;
-		--display: 'Baloo 2 Variable', 'Montserrat Variable', system-ui, sans-serif;
-		--body: 'Montserrat Variable', system-ui, sans-serif;
+		--display: 'Baloo 2 Variable', 'Baloo 2 Fallback', sans-serif;
+		--body: 'Montserrat Variable', 'Montserrat Fallback', sans-serif;
 		--hand: 'Caveat Brush', cursive;
 
 		--vd-border: 4px solid #fbf4ff;
@@ -528,7 +555,10 @@ const year = new Date().getFullYear();
 			radial-gradient(circle at 10% 90%, rgb(255 210 63 / 0.18), transparent 40%),
 			linear-gradient(180deg, #2a0d3f, var(--night));
 	}
-	.hero h1 { margin-top: 1rem; font-size: clamp(2.5rem, 10vw, 5.25rem); line-height: 0.98; }
+	/* Autocollant du hero : hauteur fixe, le swap de Caveat Brush ne déplace rien en dessous. */
+	.hero-copy > .sticker { display: inline-flex; align-items: center; height: 2.2rem; padding-block: 0; line-height: 1; white-space: nowrap; }
+	.hero h1 { margin-top: 1rem; font-size: clamp(2.4rem, 9.5vw, 3.9rem); line-height: 1; }
+	.nowrap { white-space: nowrap; }
 	.hl { color: var(--pink-ink); }
 	.hl--yellow { color: var(--yellow); }
 	.hero-promise { margin-top: 1.25rem; max-width: 34rem; font-size: clamp(1.05rem, 2.6vw, 1.25rem); color: var(--muted); }
@@ -550,7 +580,8 @@ const year = new Date().getFullYear();
 		transition: transform 0.25s ease;
 	}
 	.phone-screen:hover { transform: rotate(0deg) scale(1.02); }
-	.phone-screen img { width: 100%; height: 100%; object-fit: cover; }
+	/* La carte réserve sa taille (largeur fixe + aspect-ratio) ; l'image est sortie du flux pour ne jamais l'étirer. */
+	.phone-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 	.play {
 		position: absolute; inset: 0; margin: auto; width: 4.5rem; height: 4.5rem;
 		display: grid; place-items: center; border-radius: 999px;
@@ -661,11 +692,14 @@ const year = new Date().getFullYear();
 		display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.75rem;
 	}
 	.partner {
-		display: grid; place-items: center; min-height: 6rem; padding: 1rem;
+		display: grid; place-items: center; height: 7rem; padding: 1rem;
 		border-radius: 1rem; background: var(--surface); border: 1px solid rgb(255 255 255 / 0.1);
 	}
-	.partner--light { background: #fff; }
-	.partner img { width: auto; max-width: 100%; max-height: 3.5rem; object-fit: contain; }
+	.partner--light { background: #fff; border-color: #fff; }
+	/* 'own' : le fichier porte son propre fond, la tuile s'efface. */
+	.partner--own { background: transparent; border-color: transparent; padding: 0.5rem; }
+	.partner--own img { border-radius: 0.5rem; }
+	.partner img { width: auto; height: var(--logo-h, 3.5rem); max-width: 100%; object-fit: contain; }
 	.proof :global(.todo-maintainer) { margin-top: 1.5rem; }
 
 	/* ---------- Campagne (clair) ---------- */
@@ -796,9 +830,9 @@ const year = new Date().getFullYear();
 		.top-nav { display: flex; }
 		.top-logo img { width: 7.5rem; }
 		.hero {
-			grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+			grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
 			grid-template-areas: 'copy phone' 'stats stats';
-			align-items: center; column-gap: 4rem;
+			align-items: center; column-gap: 3rem;
 			padding-top: 3.5rem; padding-bottom: 4rem;
 		}
 		.hero-copy { grid-area: copy; }

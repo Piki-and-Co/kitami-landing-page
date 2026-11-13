@@ -52,20 +52,11 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
 	.slice(0, 3);
 const fmt = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-// Logos partenaires : certains sont blancs sur fond transparent (surface nuit), les autres opaques
-// ou en couleur sur fond blanc (surface blanche). Relevé visuel des fichiers, 2026-11-13.
-const onDark = new Set([
-	'Financé par le programme France 2030',
-	'Centre National de la Recherche Scientifique (CNRS)',
-	'Label Les DeepTech française',
-	'Eurométropole de Strasbourg',
-	'La French Tech Est',
-	'Biovalley France',
-]);
-const logoH = 56;
+// Logos partenaires : tuile selon facts.partners[i].surface (mesuré) — 'light' tuile blanche,
+// 'dark' tuile nuit, 'own' le fichier porte son propre fond (pas de tuile). Toutes les boîtes font 4rem de haut.
+const logoH = 64;
 const partnerTiles = partners.map((p) => ({
 	...p,
-	surface: onDark.has(p.name) ? 'dark' : 'light',
 	w: Math.round((logoH * p.logo.width) / p.logo.height),
 }));
 
@@ -90,7 +81,7 @@ const tangoScan = partners.find((p) => p.name.includes('Tango'))!;
 				<a href="#investisseurs">Investisseurs</a>
 				<a href={links.blog}>Le journal</a>
 			</nav>
-			<a class="btn btn--ink btn--sm top-cta" href={links.newsletter}><Draft>Être prévenu du lancement</Draft></a>
+			<a class="btn btn--ink btn--sm top-cta" href={links.newsletter}><span class="lbl-long"><Draft>Être prévenu du lancement</Draft></span><span class="lbl-short"><Draft>Être prévenu</Draft></span></a>
 		</div>
 	</header>
 
@@ -499,7 +490,8 @@ const tangoScan = partners.find((p) => p.name.includes('Tango'))!;
 	.p4 h3 { font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); }
 	.p4 h4 { font-size: 1.15rem; }
 	.p4 p + p { margin-top: 0.75rem; }
-	.p4 a { color: inherit; }
+	/* Spécificité 0 (non scopé + :where) : toute classe de lien (.btn--*, .vcard, .door…) gagne. Astro ajoute sinon [data-astro-cid] et (0,2,1) battait .btn--ink (0,2,0). */
+	:global(:where(.p4 a)) { color: inherit; }
 	.p4 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 
 	.wrap { max-width: 76rem; margin-inline: auto; padding-inline: var(--gutter); }
@@ -533,7 +525,9 @@ const tangoScan = partners.find((p) => p.name.includes('Tango'))!;
 		.top-nav { display: flex; }
 		.top-logo img { width: 8.5rem; }
 	}
-	@media (max-width: 23rem) { .top-cta { font-size: 0.8rem; padding-inline: 0.8rem; } }
+	.top-cta { white-space: nowrap; flex-shrink: 0; }
+	.lbl-short { display: none; }
+	@media (max-width: 30rem) { .lbl-long { display: none; } .lbl-short { display: inline; } }
 
 	/* ---------- Hero ---------- */
 	.hero { padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(2.5rem, 5vw, 4.5rem); }
@@ -604,9 +598,10 @@ const tangoScan = partners.find((p) => p.name.includes('Tango'))!;
 	.stats li { display: grid; gap: 0.3rem; padding: 1.25rem; border-radius: var(--r-md); background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.12); }
 	.stats strong { font-family: 'Bricolage Grotesque Variable', sans-serif; font-size: 1.45rem; line-height: 1.15; color: var(--yellow-night); }
 	.stats span { font-size: 0.9rem; color: var(--night-muted); }
-	.logos { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); }
-	.logo { display: grid; place-items: center; height: 5rem; padding: 0.75rem; border-radius: 0.9rem; }
-	.logo img { max-height: 3.25rem; width: auto; max-width: 100%; object-fit: contain; }
+	.logos { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
+	/* Rangée et colonne 1fr dans une boîte de hauteur fixe : les max-width/max-height en % de l'image se résolvent (avec une rangée auto, max-height: 100% était ignoré et les logos débordaient). */
+	.logo { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; height: 5rem; min-width: 0; padding: 0.75rem; border-radius: 0.75rem; overflow: hidden; }
+	.logo img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
 	.logo--light { background: #fff; }
 	.logo--dark { background: rgb(255 255 255 / 0.05); border: 1px solid rgb(255 255 255 / 0.14); }
 
@@ -660,8 +655,8 @@ const tangoScan = partners.find((p) => p.name.includes('Tango'))!;
 	.split { display: grid; gap: clamp(1rem, 2.5vw, 1.75rem); margin-top: clamp(1.5rem, 3vw, 2rem); }
 	@media (min-width: 56rem) {
 		.split { grid-template-columns: 1fr 1fr; align-items: start; }
-		.track--p .split--video { grid-template-columns: minmax(0, 20rem) 1fr; align-items: stretch; }
-		.track--i .split--video { grid-template-columns: 1fr minmax(0, 34rem); align-items: start; }
+		.track--p .split--video { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); align-items: start; }
+		.track--i .split--video { grid-template-columns: minmax(0, 1fr) minmax(0, 34rem); align-items: start; }
 	}
 
 	/* Composants du jeu */
@@ -690,6 +685,8 @@ const tangoScan = partners.find((p) => p.name.includes('Tango'))!;
 		border-radius: var(--r-lg); background: var(--night); color: #fff; text-decoration: none;
 		box-shadow: var(--shadow);
 	}
+	/* width: 100% : sans largeur explicite, aspect-ratio dérivait la largeur de la hauteur étirée (chevauchement à 1440). */
+	.vcard { width: 100%; min-width: 0; }
 	.vcard--portrait { aspect-ratio: 4 / 5; }
 	.vcard--landscape { aspect-ratio: 16 / 10; }
 	.vcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }

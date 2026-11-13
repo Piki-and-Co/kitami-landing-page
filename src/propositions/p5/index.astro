@@ -11,6 +11,8 @@
  * Faits : facts.ts uniquement. Texte nouveau : <Draft>. Inconnues : <Todo>.
  */
 import '@fontsource-variable/nunito';
+// Preload (CLS) : même fichier que celui référencé par le CSS fontsource, Vite lui donne la même URL hachée.
+import nunitoLatin from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url';
 import { Image, Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import PropositionLayout from '@/propositions/shared/PropositionLayout.astro';
@@ -45,6 +47,10 @@ const fmt = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 
 const tilt = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5, -1, 3, -2];
 ---
 <PropositionLayout n={5} title={title} description={description} jsonLd={jsonLd} scheme="light" themeColor="#f6efe1">
+	<Fragment slot="head">
+		<link rel="preload" href={nunitoLatin} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/assets/fonts/caveatbrush-regular.woff2" as="font" type="font/woff2" crossorigin />
+	</Fragment>
 	<div class="c5">
 		<header class="top">
 			<a class="top-logo" href="/propositions/5/" aria-label="Ki-tämi, accueil">
@@ -283,7 +289,7 @@ const tilt = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5, -1, 3, -2];
 					</dl>
 					<ul class="stickers" aria-label="Partenaires">
 						{partners.map((p, i) => (
-							<li style={`--r:${tilt[i % tilt.length]}deg`}>
+							<li class={`sticker sticker--${p.surface}`} style={`--r:${tilt[i % tilt.length]}deg`}>
 								<Image src={p.logo} alt={p.name} height={72} widths={[160, 320]} sizes="10rem" loading="lazy" />
 							</li>
 						))}
@@ -389,6 +395,25 @@ const tilt = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5, -1, 3, -2];
 		src: url('/assets/fonts/caveatbrush-regular.woff2') format('woff2');
 		font-display: swap;
 	}
+	/* Repli aux métriques de la vraie police (CLS) : mesuré avec @capsizecss/unpack contre Arial
+	   (Caveat Brush : xWidthAvg 725/2048, ascent 1843, descent -654 ; Arial : xWidthAvg 913/2048). */
+	@font-face {
+		font-family: 'Caveat Brush Fallback';
+		src: local('Arial'), local('ArialMT');
+		size-adjust: 79.41%;
+		ascent-override: 113.33%;
+		descent-override: 40.21%;
+		line-gap-override: 0%;
+	}
+	/* Nunito : mesuré sur l'instance par défaut du fichier variable (ExtraLight) ; les graisses 400-800 sont un peu plus larges. */
+	@font-face {
+		font-family: 'Nunito Fallback';
+		src: local('Arial'), local('ArialMT');
+		size-adjust: 97.8%;
+		ascent-override: 103.37%;
+		descent-override: 36.09%;
+		line-gap-override: 0%;
+	}
 
 	/* ------------------------------------------------------------ Tokens */
 	.c5 {
@@ -403,8 +428,8 @@ const tilt = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5, -1, 3, -2];
 		--night-text: #fbf4ff;
 		--night-soft: #dccbe8;
 		--gold: #ffd84d;
-		--hand: 'Caveat Brush', 'Comic Sans MS', cursive;
-		--text: 'Nunito Variable', system-ui, sans-serif;
+		--hand: 'Caveat Brush', 'Caveat Brush Fallback', cursive;
+		--text: 'Nunito Variable', 'Nunito Fallback', system-ui, sans-serif;
 		--shadow: 0 1px 1px rgb(60 30 10 / 0.08), 0 12px 28px -14px rgb(60 30 10 / 0.45);
 		--gutter: 1rem;
 		--vd-border: 10px solid #fffdf7;
@@ -494,8 +519,12 @@ const tilt = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5, -1, 3, -2];
 		position: relative; margin: 0; padding: 0.45rem 0.45rem 0.3rem; background: var(--sheet);
 		box-shadow: var(--shadow); transform: rotate(var(--r)); transition: transform 0.25s ease, box-shadow 0.25s ease;
 	}
-	.obj :global(img) { width: 100%; height: auto; }
-	.obj figcaption { padding-top: 0.25rem; font-family: var(--hand); font-size: 1.15rem; line-height: 1.15; text-align: center; color: var(--ink); }
+	.obj :global(img) { width: 100%; height: auto; aspect-ratio: var(--ar); }
+	.obj--livret { --ar: 828 / 556; }
+	.obj--video { --ar: 774 / 534; }
+	.obj--plateau { --ar: 590 / 424; }
+	.obj--appli { --ar: 623 / 495; }
+	.obj figcaption { min-height: 2.3em; display: grid; place-items: center; padding-top: 0.25rem; font-family: var(--hand); font-size: 1.15rem; line-height: 1.15; text-align: center; color: var(--ink); }
 	.obj:hover { transform: translateY(-6px) rotate(var(--r)); box-shadow: 0 1px 1px rgb(60 30 10 / 0.08), 0 24px 40px -18px rgb(60 30 10 / 0.5); z-index: 5; }
 	/* Washi-tape */
 	.obj::before {
@@ -636,6 +665,9 @@ const tilt = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5, -1, 3, -2];
 	.stickers { list-style: none; padding: 0; margin-top: 3rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.25rem 1.75rem; }
 	.stickers li { transform: rotate(var(--r)); }
 	.stickers :global(img) { height: 3.25rem; width: auto; max-width: 9.5rem; object-fit: contain; border-radius: 6px; }
+	/* facts.partners[].surface : 'light' = logo à lire sur clair (autocollant blanc), 'own' = fond propre au fichier, 'dark' = directement sur la nuit. */
+	.sticker--light { padding: 0.4rem 0.6rem; border-radius: 8px; background: #fffdf7; box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.6); }
+	.sticker--own :global(img) { box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.6); }
 	@media (min-width: 48rem) { .stickers :global(img) { height: 4.25rem; max-width: 12rem; } }
 	.cover-link { margin-top: 2.5rem; }
 	.cover-link a { color: var(--gold); font-weight: 800; }
