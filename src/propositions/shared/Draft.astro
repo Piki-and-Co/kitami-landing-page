@@ -1,0 +1,20 @@
+---
+/**
+ * Texte PROPOSÉ par Claude, pas encore validé par Piki & Co.
+ * Souligné en tireté orange tant que les marqueurs sont visibles (barre de proposition, bouton « ✎ »).
+ * Tout texte qui n'est pas dans facts.ts passe par ce composant.
+ *
+ *   <h1><Draft>Titre proposé</Draft></h1>
+ *   <Draft block>…paragraphes…</Draft>
+ */
+interface Props {
+	/** Bloc (div) plutôt qu'en ligne (span). */
+	block?: boolean;
+	/** Pourquoi ce texte, en une ligne : affiché au survol. */
+	note?: string;
+}
+const { block = false, note } = Astro.props;
+const Tag = block ? 'div' : 'span';
+const title = `Proposition de texte, à valider${note ? ` : ${note}` : ''}`;
+---
+<Tag class:list={['draft', { 'draft--block': block }]} data-draft title={title}><slot /></Tag>

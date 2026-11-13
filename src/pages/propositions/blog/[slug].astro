@@ -1,0 +1,143 @@
+---
+/**
+ * Article du journal. Structure pensée pour être citée par les moteurs de réponse (GEO) :
+ * la question en H1, la réponse directe juste dessous (`summary`), des H2 formulés en questions,
+ * une FAQ visible identique au JSON-LD, des sources en clair, un auteur et des dates.
+ */
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BlogShell from '@/propositions/shared/BlogShell.astro';
+import Todo from '@/propositions/shared/Todo.astro';
+import { brand, links } from '@/propositions/shared/facts';
+import { ids, faqPage, breadcrumb } from '@/propositions/shared/seo';
+
+export async function getStaticPaths() {
+	const posts = await getCollection('blog', ({ data }) => !data.draft);
+	return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: CollectionEntry<'blog'> };
+const { Content, headings } = await render(post);
+const d = post.data;
+const url = new URL(Astro.url.pathname, brand.siteUrl).href;
+const fmt = (date: Date) => date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+const words = (post.body ?? '').split(/\s+/).length + d.summary.split(/\s+/).length;
+const minutes = Math.max(1, Math.round(words / 200));
+
+const jsonLd = [
+	{
+		'@type': 'BlogPosting',
+		'@id': `${url}#article`,
+		headline: d.title,
+		description: d.description,
+		abstract: d.summary,
+		datePublished: d.pubDate.toISOString(),
+		...(d.updatedDate ? { dateModified: d.updatedDate.toISOString() } : {}),
+		inLanguage: 'fr-FR',
+		author: d.author ? { '@type': 'Person', name: d.author.name, jobTitle: d.author.role, worksFor: { '@id': ids.org } } : { '@id': ids.org },
+		publisher: { '@id': ids.org },
+		mainEntityOfPage: { '@id': `${url}#webpage` },
+		about: { '@id': ids.game },
+		keywords: d.tags.join(', '),
+		wordCount: words,
+		citation: d.sources.map((s) => ({ '@type': 'CreativeWork', name: s.label, url: s.href })),
+	},
+	...(d.faq.length ? [faqPage(d.faq)] : []),
+	breadcrumb([
+		{ name: 'Ki-tämi', url: `${brand.siteUrl}/` },
+		{ name: 'Le journal', url: `${brand.siteUrl}/propositions/blog/` },
+		{ name: d.title, url },
+	]),
+];
+---
+<BlogShell title={d.title} description={d.description} jsonLd={jsonLd}>
+	<nav class="crumbs" aria-label="Fil d'Ariane">
+		<a href="/propositions/">Ki-tämi</a> › <a href="/propositions/blog/">Le journal</a>
+	</nav>
+	<article class="post">
+		<header class="post-head">
+			<ul class="tags" aria-label="Thèmes">{d.tags.map((t) => <li>{t}</li>)}</ul>
+			<h1>{d.title}</h1>
+			<p class="byline">
+				{d.author ? <span>{d.author.name}, {d.author.role}</span> : <span>L'équipe Piki&nbsp;&amp;&nbsp;Co</span>}
+				· <time datetime={d.pubDate.toISOString()}>{fmt(d.pubDate)}</time>
+				{d.updatedDate && <> · mis à jour le <time datetime={d.updatedDate.toISOString()}>{fmt(d.updatedDate)}</time></>}
+				· {minutes} min de lecture
+			</p>
+			{!d.author && <Todo>auteur nommé (nom, fonction) pour cet article : un auteur identifié pèse pour E-E-A-T et la citation par les moteurs de réponse.</Todo>}
+		</header>
+
+		<p class="answer"><strong>En bref :</strong> {d.summary}</p>
+
+		{headings.length > 1 && (
+			<nav class="toc" aria-label="Sommaire">
+				<p>Sommaire</p>
+				<ol>{headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+			</nav>
+		)}
+
+		<div class="prose"><Content /></div>
+
+		{d.faq.length > 0 && (
+			<section class="faq" aria-labelledby="faq-title">
+				<h2 id="faq-title">Questions fréquentes</h2>
+				{d.faq.map((f) => (
+					<details>
+						<summary>{f.q}</summary>
+						<p>{f.a}</p>
+					</details>
+				))}
+			</section>
+		)}
+
+		{d.sources.length > 0 && (
+			<section class="sources" aria-labelledby="sources-title">
+				<h2 id="sources-title">Sources</h2>
+				<ol>{d.sources.map((s) => <li><a href={s.href} rel="noopener" target="_blank">{s.label}</a></li>)}</ol>
+			</section>
+		)}
+
+		<aside class="post-cta">
+			<p>Ki-tämi, le jeu multi-support des 4-10 ans, arrive bientôt en financement participatif.</p>
+			<a href={links.newsletter}>Être prévenu du lancement</a>
+		</aside>
+	</article>
+</BlogShell>
+
+<style>
+	.crumbs { font-size: 0.85rem; color: #6b5a78; margin-bottom: 1.5rem; }
+	.crumbs a { color: inherit; }
+	.post { max-width: 44rem; margin: 0 auto; }
+	.tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+	.tags li { padding: 0.15rem 0.6rem; border-radius: 999px; background: #efe3f8; color: #5a2378; font-size: 0.78rem; font-weight: 600; }
+	h1 { font-size: clamp(1.75rem, 4.5vw, 2.6rem); line-height: 1.15; font-weight: 750; letter-spacing: -0.02em; text-wrap: balance; }
+	.byline { margin-top: 1rem; font-size: 0.9rem; color: #6b5a78; }
+	.answer {
+		margin: 2rem 0; padding: 1.25rem 1.5rem; border-left: 5px solid #e2458f; border-radius: 0 1rem 1rem 0;
+		background: #fff; box-shadow: 0 8px 30px -18px rgb(80 20 110 / 0.4); font-size: 1.08rem;
+	}
+	.toc { margin: 0 0 2rem; padding: 1rem 1.25rem; border: 1px solid #e7dcf0; border-radius: 1rem; font-size: 0.95rem; }
+	.toc p { font-weight: 700; margin-bottom: 0.5rem; }
+	.toc ol { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.35rem; }
+	.toc a { color: #5a2378; }
+	.prose :global(h2) { margin: 2.5rem 0 0.75rem; font-size: 1.4rem; line-height: 1.25; font-weight: 720; text-wrap: balance; }
+	.prose :global(p), .prose :global(ul), .prose :global(ol) { margin: 0 0 1rem; }
+	.prose :global(ul) { padding-left: 1.25rem; }
+	.prose :global(li) { margin-bottom: 0.35rem; }
+	.faq, .sources { margin-top: 3rem; }
+	.faq h2, .sources h2 { font-size: 1.4rem; margin-bottom: 1rem; }
+	details { border-top: 1px solid #e7dcf0; padding: 0.9rem 0; }
+	details:last-of-type { border-bottom: 1px solid #e7dcf0; }
+	summary { cursor: pointer; font-weight: 650; }
+	details p { margin-top: 0.75rem; }
+	.sources ol { padding-left: 1.25rem; font-size: 0.92rem; display: grid; gap: 0.4rem; }
+	.sources a { color: #5a2378; }
+	.post-cta {
+		margin-top: 3rem; padding: 2rem; border-radius: 1.5rem; text-align: center;
+		background: radial-gradient(ellipse at 50% 30%, #5b1f7a, #2a0f3d 75%); color: #fff;
+	}
+	.post-cta a {
+		display: inline-block; margin-top: 1rem; padding: 0.85rem 1.5rem; border-radius: 999px;
+		background: #ffd84d; color: #2a0f3d; font-weight: 700; text-decoration: none;
+	}
+	.post-cta a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+</style>

@@ -12,6 +12,7 @@
  *
  * public/vendor/tarteaucitron/ is generated: it is git-ignored, never edit it by hand.
  */
+import { existsSync } from 'node:fs';
 import { cp, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -27,6 +28,10 @@ export default function tarteaucitron() {
 				const pkgDir = path.dirname(require.resolve('tarteaucitronjs/package.json'));
 				const { version } = require('tarteaucitronjs/package.json');
 				const dest = fileURLToPath(new URL('vendor/tarteaucitron/', config.publicDir));
+
+				// Parallel single-proposal builds (ONLY_PROPOSITION) share public/: copying there from several
+				// processes at once races, so they reuse the copy made by a previous full build.
+				if (process.env.ONLY_PROPOSITION && existsSync(dest)) return;
 
 				await rm(dest, { recursive: true, force: true });
 				await cp(pkgDir, dest, {

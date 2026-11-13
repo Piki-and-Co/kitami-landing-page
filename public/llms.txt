@@ -1,0 +1,34 @@
+# Ki-tämi
+
+> Ki-tämi est le premier jeu narratif multi-support qui renforce les compétences humaines (compétences psychosociales, CPS) des enfants de 4 à 10 ans, en les éveillant à l'anglais. Il réunit un jeu vidéo, un jeu de société, un livret pour l'adulte et une application compagnon. Il est conçu par le studio Piki & Co (Strasbourg), issu de la valorisation de recherches menées avec le CNRS et l'Université de Strasbourg.
+
+<!-- PROPOSITION (branche de refonte, à valider) : faits repris de src/propositions/shared/facts.ts. -->
+
+Faits clés :
+
+- Âge : 4 à 10 ans ; un arc narratif de 12 chapitres par âge ; à chaque chapitre correspond un jeu de société (2 à 4 joueurs).
+- Durée : pour les 4-6 ans, 10 à 12 minutes de jeu vidéo, une fois par semaine ; jeux de société de 20 minutes au plus.
+- Approche : pédagogie expérientielle et immersive, l'enfant interagit oralement en anglais ; le numérique enrichit l'expérience sans remplacer l'interaction humaine.
+- Preuves : 10 ans de recherche académique française ; plus de 70 enfants ont participé au développement ; Prix de l'innovation 2026 du Pôle Universitaire d'Innovation Alsace ; label DeepTech (Bpifrance, 2025) ; financé par France 2030.
+- Disponibilité : campagne de financement participatif à venir sur MyMoojo.
+
+## Comprendre
+
+- [Les compétences psychosociales (CPS)](https://ki-tami.com/cps/): définition, trois familles de compétences, sources Santé publique France.
+- [Notre approche](https://ki-tami.com/approche/): les trois piliers (langues, jeu, numérique au service du lien) et les recommandations sur les écrans.
+- [Le jeu](https://ki-tami.com/lejeu/): jeu vidéo, accompagnement de l'adulte, jeu de société.
+
+## Le journal
+
+- [Que sont les compétences psychosociales chez l'enfant ?](https://ki-tami.com/propositions/blog/competences-psychosociales-enfant/)
+- [Comment fonctionne le jeu Ki-tämi ?](https://ki-tami.com/propositions/blog/comment-fonctionne-ki-tami/)
+- [La méthode pédagogique et scientifique de Ki-tämi](https://ki-tami.com/propositions/blog/methode-pedagogique-ki-tami/)
+
+## Le studio
+
+- [Piki & Co](https://ki-tami.com/piki-and-co/): équipe, partenaires (CNRS, Université de Strasbourg, SATT Conectus, France 2030, French Tech Est…).
+
+## Optional
+
+- [Mentions légales](https://ki-tami.com/legal/mention)
+- [Politique de confidentialité](https://ki-tami.com/legal/privacy)

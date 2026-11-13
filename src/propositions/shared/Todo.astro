@@ -1,0 +1,13 @@
+---
+/**
+ * Contenu manquant que seul le mainteneur peut fournir (CLAUDE.md : jamais de remplissage plausible).
+ * Toujours visible, même quand les marqueurs de texte proposé sont masqués : la page ne doit pas
+ * passer pour finie. Voir facts.ts › unknowns.
+ */
+interface Props {
+	inline?: boolean;
+}
+const { inline = false } = Astro.props;
+const Tag = inline ? 'span' : 'p';
+---
+<Tag class:list={['todo-maintainer', { 'todo-maintainer--inline': inline }]} data-todo>TODO(maintainer)&nbsp;: <slot /></Tag>
