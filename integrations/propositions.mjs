@@ -1,4 +1,4 @@
-// Routes the six redesign proposals (src/propositions/pN/index.astro) to /propositions/N/.
+// Routes the redesign proposals (src/propositions/pN/index.astro) to /propositions/N/.
 //
 // ONLY_PROPOSITION=3 injects only proposal 3, so one proposal can be built while another
 // is half-written. Without it, every proposal whose index.astro exists is routed.
@@ -10,7 +10,7 @@ export default function propositions() {
 		hooks: {
 			'astro:config:setup': ({ injectRoute, config }) => {
 				const only = process.env.ONLY_PROPOSITION;
-				for (let n = 1; n <= 6; n++) {
+				for (let n = 1; n <= 9; n++) {
 					if (only && String(n) !== only) continue;
 					const entrypoint = `./src/propositions/p${n}/index.astro`;
 					if (!existsSync(new URL(entrypoint, config.root))) continue;

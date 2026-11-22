@@ -5,11 +5,11 @@ import { catalog } from '@/propositions/shared/catalog';
 import { brand } from '@/propositions/shared/facts';
 import { Image } from 'astro:assets';
 ---
-<PropositionLayout title="Six propositions de refonte" description="Six directions pour le site Ki-tämi : parents, enseignants, contributeurs et investisseurs.">
+<PropositionLayout title="Propositions de refonte" description="Les deux directions retenues pour le site Ki-tämi.">
 	<main id="contenu" class="idx">
 		<Image src={brand.logo} alt="Ki-tämi" width={260} loading="eager" class="idx-logo" />
-		<h1>Six propositions de refonte</h1>
-		<p class="lead">Six partis pris pour le même site. Les textes soulignés en tireté orange sont <strong>proposés</strong> et restent à valider ; les encadrés jaunes <code>TODO(maintainer)</code> signalent ce que seul Piki&nbsp;&amp;&nbsp;Co peut fournir.</p>
+		<h1>Propositions de refonte</h1>
+		<p class="lead">Les deux directions retenues, avec leur numéro d'origine. Les textes soulignés en tireté orange sont <strong>proposés</strong> et restent à valider ; les encadrés jaunes <code>TODO(maintainer)</code> signalent ce que seul Piki&nbsp;&amp;&nbsp;Co peut fournir.</p>
 		<ol class="cards">
 			{catalog.map((c) => (
 				<li>
@@ -22,7 +22,7 @@ import { Image } from 'astro:assets';
 				</li>
 			))}
 		</ol>
-		<p class="more"><a href="/propositions/blog/">Le journal (blog commun aux six propositions) →</a></p>
+		<p class="more"><a href="/propositions/blog/">Le journal (blog commun à toutes les propositions) →</a></p>
 	</main>
 </PropositionLayout>
 
