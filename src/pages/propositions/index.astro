@@ -5,11 +5,11 @@ import { catalog } from '@/propositions/shared/catalog';
 import { brand } from '@/propositions/shared/facts';
 import { Image } from 'astro:assets';
 ---
-<PropositionLayout title="Propositions de refonte" description="Les deux directions retenues pour le site Ki-tämi.">
+<PropositionLayout title="Propositions de refonte" description="Les directions retenues pour le site Ki-tämi.">
 	<main id="contenu" class="idx">
 		<Image src={brand.logo} alt="Ki-tämi" width={260} loading="eager" class="idx-logo" />
 		<h1>Propositions de refonte</h1>
-		<p class="lead">Les deux directions retenues, avec leur numéro d'origine. Les textes soulignés en tireté orange sont <strong>proposés</strong> et restent à valider ; les encadrés jaunes <code>TODO(maintainer)</code> signalent ce que seul Piki&nbsp;&amp;&nbsp;Co peut fournir.</p>
+		<p class="lead">Les directions retenues. Les textes soulignés en tireté orange sont <strong>proposés</strong> et restent à valider ; les encadrés jaunes <code>TODO(maintainer)</code> signalent ce que seul Piki&nbsp;&amp;&nbsp;Co peut fournir.</p>
 		<ol class="cards">
 			{catalog.map((c) => (
 				<li>
