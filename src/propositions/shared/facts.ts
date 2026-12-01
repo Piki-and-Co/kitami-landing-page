@@ -68,12 +68,12 @@ export const brand = {
 	studioLogo: logoPiki,
 	ages: '4-10 ans', // index.astro, lejeu-geo.astro
 	// index.astro, hero :
-	tagline: "Le 1er jeu narratif multi-support qui renforce les compétences humaines de vos enfants, en les éveillant à l'anglais",
+	tagline: "Le 1er jeu narratif multi-support qui renforce les compétences psychosociales de vos enfants, en les éveillant à l'anglais",
 	// piki-and-co.astro, hero :
 	studioMotto: "Jouer, s'éveiller, s'accomplir.",
-	studioPitch: "En collaboration avec la recherche académique française, Piki & Co est un studio de développement qui imagine, conçoit et réalise des jeux éducatifs immersifs à la didactique invisible.",
+	studioPitch: "En collaboration avec la recherche académique française, le studio Piki & Co imagine, conçoit et réalise des jeux éducatifs immersifs à la didactique invisible. Sa mission est de permettre à tout enfant de construire les clefs de son épanouissement et de sa réussite future de manière accessible et engageante.",
 	// lejeu.astro, section-lead :
-	gamePitch: "Avec Ki-tämi, il ne s'agit pas d'exercices, mais de vivre de grandes histoires ! Grâce à notre toute nouvelle pédagogie expérientielle et immersive, l'enfant apprend l'interaction, l'entraide, l'empathie, il développe sa confiance en lui… et en anglais !",
+	gamePitch: "Avec Ki-tämi, il ne s'agit pas d'exercices, mais de vivre de grandes histoires ! Grâce à notre toute nouvelle pédagogie expérientielle et immersive, l'enfant apprend l'interaction, l'entraide, l'empathie, il développe sa confiance en lui… et tout ça, en anglais !",
 	// approche.astro :
 	approachPitch: "Issue d'une collaboration pérenne avec des laboratoires de recherche publique en sciences humaines, notre approche innovante s'appuie sur trois piliers.",
 	// cps.astro / approche.astro / lejeu.astro, bandeau final :
@@ -110,7 +110,7 @@ export const stats = [
 	{ value: '10 ans', label: 'de recherche académique française' },
 	{ value: '+ 70 enfants', label: 'nous ont aidé à développer Ki-tämi' },
 	{ value: "Prix de l'innovation 2026", label: "décerné par le Pôle Universitaire d'Innovation Alsace" },
-	{ value: 'DeepTech', label: "Label décerné en 2025 par la Banque Pour L'Innovation (BPI)" },
+	{ value: 'DeepTech', label: "Label décerné en 2025 par la Banque Publique d'Investissement (BPI)" },
 ] as const;
 
 // piki-and-co.astro, partenaires (alt d'origine).
@@ -123,12 +123,12 @@ export const partners: Array<{ name: string; logo: ImageMetadata; kind: 'recherc
 	{ name: 'Centre National de la Recherche Scientifique (CNRS)', logo: logoCnrs, kind: 'recherche', surface: 'light' },
 	{ name: 'Université de Strasbourg', logo: logoUnistra, kind: 'recherche', surface: 'dark' },
 	{ name: "SATT Conectus d'Alsace", logo: logoConectus, kind: 'recherche', surface: 'own' },
+	{ name: 'SEMIA Quest for Change', logo: logoSemia, kind: 'écosystème', surface: 'own' },
+	{ name: 'Biovalley France', logo: logoBiovalley, kind: 'écosystème', surface: 'dark' },
+	{ name: 'La French Tech Est', logo: logoFrenchTech, kind: 'écosystème', surface: 'dark' },
 	{ name: 'Financé par le programme France 2030', logo: logoFrance2030, kind: 'financement', surface: 'dark' },
 	{ name: 'Label Les DeepTech française', logo: logoDeeptech, kind: 'financement', surface: 'dark' },
 	{ name: 'Concours Tango & Scan, lauréats 2026', logo: logoTangoScan, kind: 'financement', surface: 'own' },
-	{ name: 'SEMIA Quest for Change', logo: logoSemia, kind: 'écosystème', surface: 'own' },
-	{ name: 'La French Tech Est', logo: logoFrenchTech, kind: 'écosystème', surface: 'dark' },
-	{ name: 'Biovalley France', logo: logoBiovalley, kind: 'écosystème', surface: 'dark' },
 	{ name: 'Eurométropole de Strasbourg', logo: logoEms, kind: 'écosystème', surface: 'dark' },
 	{ name: 'Association Accro', logo: logoAccro, kind: 'écosystème', surface: 'own' },
 ];
@@ -137,15 +137,26 @@ export const partners: Array<{ name: string; logo: ImageMetadata; kind: 'recherc
 
 // index.astro, `supports` ; textes détaillés : lejeu.astro, lejeu-geo.astro.
 export const supports = [
-	{ key: 'video', title: 'Un jeu vidéo', image: imgJeuVideo,
-	  text: "Dans le jeu vidéo, l'enfant interagit oralement en anglais et vit des aventures spécifiquement conçues pour stimuler sa curiosité, son autonomie et son intelligence émotionnelle." },
-	{ key: 'livret', title: 'Un livret pour les adultes', image: imgLivret,
-	  text: "Avec l'application compagnon et le livret, l'adulte dispose de tous les outils dont il a besoin pour soutenir le développement de l'enfant, suivre ses progrès et l'accompagner dans ses aventures en anglais." },
-	{ key: 'appli', title: 'Une application compagnon pour les parents', image: imgAppli,
-	  text: "Avec l'application compagnon et le livret, l'adulte dispose de tous les outils dont il a besoin pour soutenir le développement de l'enfant, suivre ses progrès et l'accompagner dans ses aventures en anglais." },
+	{ key: 'video', title: 'Un chapitre du jeu vidéo', image: imgJeuVideo,
+	  text: "Dans le jeu vidéo narratif, l'enfant est immergé progressivement dans la communication en anglais et vit des aventures spécifiquement conçues pour stimuler sa curiosité, son autonomie et son intelligence émotionnelle." },
+	{ key: 'livret', title: 'Un carnet d\'expédition', image: imgLivret,
+	  text: "Avec le livret, vous disposez de tous les outils dont vous avez besoin pour soutenir le développement socio-émotionnel de votre enfant et l'accompagner dans ses aventures en anglais." },
+	{ key: 'appli', title: 'Une application compagnon', image: imgAppli,
+	  text: "Parce que tout le monde ne parle pas couramment anglais, cette application met à votre disposition tous les audio dont vous avez besoin pour les activités, enregistrés en studio par des anglophones." },
 	{ key: 'plateau', title: 'Un jeu de plateau', image: imgJeuPlateau,
-	  text: "Le jeu de société prolonge l'expérience dans le réel et crée des moments de partage pour entraîner les compétences relationnelles." },
+	  text: "En reprenant les notions exposées dans le chapitre du jeu vidéo, le jeu de société prolonge l'expérience dans le réel et crée des moments de partage pour entraîner les compétences relationnelles." },
 ] as const;
+export const supportsEN = [
+	{ key: 'video', title: 'Douze chapitres du jeu vidéo', image: imgJeuVideo,
+	  text: "Le jeu vidéo narratif reste le même, vous pouvez y jouer avec toute la classe, par petit groupe ou suggérer d'y jouer à la maison. Vous pouvez aussi laisser ce support de côté." },
+	{ key: 'livret', title: 'Six carnets d\'expédition & six albums d\'histoires', image: imgLivret,
+	  text: "Cette version destinée aux professionnels, vous guide dans le développement des CPS de vos élèves en passant par l'éveil à l'anglais. Les albums d'histoires reprennent la narration du jeu vidéo pour un réinvestissement hors écran." },
+	{ key: 'appli', title: 'Une application compagnon', image: imgAppli,
+	  text: "Parce que tout le monde ne parle pas couramment anglais, cette application met à votre disposition tous les audio dont vous avez besoin pour les activités pédagogique, enregistrés en studio par des anglophones." },
+	{ key: 'plateau', title: 'Un jeu de plateau', image: imgJeuPlateau,
+	  text: "En reprenant les notions exposées dans le chapitre du jeu vidéo, le jeu de société prolonge l'expérience dans le réel et crée des moments de partage pour soutenir la cohésion de la classe." },
+] as const;
+
 
 // lejeu-geo.astro (faits de format) :
 export const gameFacts = {
@@ -153,6 +164,7 @@ export const gameFacts = {
 	solo: "Le jeu vidéo est initialement conçu pour être utilisé en autonomie par un seul enfant, mais il est tout à fait possible de l'utiliser en famille, en classe ou en atelier éducatif.",
 	players: 'Chaque jeu de société est conçu pour 2 à 4 joueurs.',
 	chaptersPerArc: 12,
+	chaptersPerArcEN: 6,
 	sessionVideo: 'Pour les enfants de 4 à 6 ans, une partie du jeu vidéo Ki-tämi dure entre 10 et 12 min. Nous préconisons de ne faire qu\'une seule partie par semaine.',
 	sessionBoard: 'Pour les enfants de 4 à 6 ans, les parties des jeux de société sont rapides, elles n\'excèdent pas 20 minutes.',
 	hybrid: "Le matériel physique soutient la manipulation, le dialogue direct et la dynamique familiale, tandis que le jeu vidéo et la plateforme numérique proposent des scénarios évolutifs et des supports audios. Le numérique vient enrichir l'expérience sans jamais remplacer l'interaction humaine.",
@@ -164,7 +176,7 @@ export const gameFacts = {
 export const reasons = [
 	"De 4 à 10 ans est une période cruciale de la construction de soi et du rapport aux autres.",
 	"C'est à cet âge que l'apprentissage des langues est le plus facile et le plus efficace.",
-	"Avec un usage raisonné, les écrans deviennent un outil éducatif puissant.",
+	"Avec un usage raisonné et un contenu adapté, les écrans deviennent un outil éducatif puissant.",
 ] as const;
 
 /* ------------------------------------------------------------------ Méthode */
@@ -209,7 +221,7 @@ export const cpsSix = [
 
 // cps.astro, bandeau d'impact + sources :
 export const cpsImpact = {
-	text: "Lorsqu'elles sont bien développées, ces compétences réduisent l'anxiété, préviennent la dépression, améliorent le climat scolaire et favorisent la réussite.",
+	text: "Lorsqu'elles sont bien développées, ces compétences réduisent les violences, préviennent l'anxiété, améliorent le climat scolaire et favorisent la réussite.",
 	sources: [
 		{ label: 'Santé publique France, 2022 (mis à jour 2026)', href: 'https://www.santepubliquefrance.fr/sante-mentale/depression-et-anxiete/rapportsynthese/les-competences-psychosociales-etat-des-connaissances-scientifiques-et-theoriques' },
 		{ label: 'Heckman, J. & Kautz, T., 2012', href: 'https://tkautz.github.io/documents/Heckman_Kautz_2012_Hard%20Evidence.pdf' },
@@ -285,9 +297,9 @@ export const team = [
 	{ name: 'Alexandre Richard', role: 'Directeur technique (CTO)', text: 'Ingénieur en développement logiciel expérimenté, il définit et pilote la stratégie technique et technologique.', photo: photoAlex },
 	{ name: 'Olivier Luet', role: 'Directeur marketing (CMO) B2B', text: 'Responsable du développement commercial secteur B2B & éducatif', photo: photoOlivier },
 	{ name: 'Iris Caulliez aka Gramophone', role: 'Lead Game & Narrative Designer', text: "Responsable de la conception du jeu, définit les contraintes ludiques et conçoit les expériences interactives et les histoires qui le composent.", photo: photoIris },
-	{ name: 'Charlotte Gahmia', role: 'Graphiste/Illustratrice', text: "Créatrice de l'univers visuel de Ki-tämi et des personnages", photo: photoCharlotte },
 	{ name: 'Elodie Magnier', role: 'Orthopédagogue & Neuropédagogue', text: "Responsable de l'adéquation du jeu aux besoins des enfants, autrice de la progression en didactique des CPS.", photo: photoElodie },
 	{ name: 'Kubra Dag', role: 'Ingénieure pédagogique', text: "Conçoit l'accompagnement pédagogique de l'adulte et les jeux de société", photo: photoKubra },
+	{ name: 'Charlotte Gahmia', role: 'Graphiste/Illustratrice', text: "Créatrice de l'univers visuel de Ki-tämi et des personnages", photo: photoCharlotte },
 	{ name: 'Wren Davies', role: 'Graphiste/Illustratrice', text: 'Au côté de Charlotte, dessine les décors et les objets du jeu', photo: photoWren },
 	{ name: 'Mégane Cuvelier', role: 'Graphiste/Illustratrice', text: 'Au côté de Charlotte, dessine les personnages du jeu', photo: photoMegane },
 	{ name: 'Qais Beguellel', role: 'VFX Artist/Animateur', text: "Produit les effets spéciaux visuels et les animations nécessaires à l'expérience ludique imaginée par Iris.", photo: photoQais },

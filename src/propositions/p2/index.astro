@@ -23,7 +23,7 @@ import Draft from '../shared/Draft.astro';
 import Todo from '../shared/Todo.astro';
 import VideoDialog from '../shared/VideoDialog.astro';
 import {
-	brand, links, stats, partners, supports, gameFacts, reasons, pillars, cpsImpact,
+brand, links, stats, partners, supports, supportsEN, gameFacts, reasons, pillars, cpsImpact,
 	faq, videos, art, team,
 } from '../shared/facts';
 import { game, faqPage, videoObject } from '../shared/seo';
@@ -67,12 +67,12 @@ const year = new Date().getFullYear();
 			<Image src={brand.logo} alt="" width={120} densities={[1, 2]} loading="eager" />
 		</a>
 		<nav class="top-nav" aria-label="Sections">
-			<a href="#soutenir"><Draft>La boîte</Draft></a>
-			<a href="#preuves"><Draft>Les preuves</Draft></a>
-			<a href="#equipe"><Draft>L'équipe</Draft></a>
+			<a href="#soutenir">L'univers</a>
+			<a href="#preuves">Pourquoi Ki-tämi ?</a>
+			<a href="#equipe">L'équipe</a>
 			<a href="#faq">FAQ</a>
 		</nav>
-		<a href={links.newsletter} class="btn btn--pink btn--sm"><Draft>Être prévenu·e</Draft></a>
+		<a href={links.crowdfunding} class="btn btn--pink btn--sm" target="_blank" rel="noopener noreferrer">Être prévenu·e</a>
 	</header>
 
 	<main id="contenu">
@@ -80,16 +80,15 @@ const year = new Date().getFullYear();
 		<!-- ============ HERO ============ -->
 		<section class="hero" aria-labelledby="hero-title">
 			<div class="hero-copy">
-				<p class="sticker sticker--yellow"><Draft>Bientôt sur MyMoojo</Draft></p>
+				<p class="sticker sticker--yellow">Bientôt sur MyMoojo.com</p>
 				<h1 id="hero-title">
-					<Draft>Ki-tämi, le jeu qui fait grandir les <span class="hl">compétences humaines</span> des <span class="nowrap">4‑10 ans…</span> <span class="hl hl--yellow nowrap">en anglais</span></Draft>
+					Ki-tämi, le jeu qui fait grandir les <span class="hl">compétences humaines</span> des <span class="nowrap">4‑10 ans…</span> <span class="hl hl--yellow nowrap">en anglais</span>
 				</h1>
 				<p class="hero-promise">{brand.tagline}.</p>
 				<div class="hero-cta">
-					<a href={links.newsletter} class="btn btn--pink btn--lg"><Draft>Être prévenu·e du lancement</Draft></a>
-					<a href={links.crowdfunding} class="link-quiet" rel="noopener"><Draft>Voir la page MyMoojo</Draft> ↗</a>
+					<a href={links.crowdfunding} class="btn btn--pink btn--lg" target="_blank" rel="noopener noreferrer">Être prévenu·e du lancement</a>
 				</div>
-				<p class="hero-note"><Draft>Une inscription suffit : nous vous écrivons le jour de l'ouverture de la campagne.</Draft></p>
+				<p class="hero-note">Une simple inscription sans engagement : nous vous écrivons le jour de l'ouverture de la campagne.</p>
 			</div>
 
 			<figure class="phone">
@@ -102,7 +101,7 @@ const year = new Date().getFullYear();
 					data-video-width={videos[0].width}
 					data-video-height={videos[0].height}
 				>
-					<Image src={videos[0].poster} alt="Une enfant joue à Ki-tämi sur une tablette, assise sur les genoux d'un adulte"
+					<Image src={videos[0].poster} alt="Une enfant joue à Ki-tämi sur une tablette, assise sur les genoux de sa maman"
 						widths={[320, 480, 640, 960]} sizes="(min-width: 60rem) 24rem, (min-width: 40rem) 20rem, 78vw"
 						loading="eager" fetchpriority="high" />
 					<span class="play" aria-hidden="true">
@@ -110,7 +109,7 @@ const year = new Date().getFullYear();
 					</span>
 					<span class="phone-label">{videos[0].label}</span>
 				</a>
-				<figcaption class="sticker sticker--note"><Draft>Regardez-les jouer !</Draft></figcaption>
+				<figcaption class="sticker sticker--note">Un moment de partage parent-enfant !</figcaption>
 			</figure>
 
 			<ul class="hero-stats" aria-label="Ki-tämi en bref">
@@ -123,15 +122,15 @@ const year = new Date().getFullYear();
 		<!-- ============ CE QUE VOUS ALLEZ SOUTENIR ============ -->
 		<section id="soutenir" class="box-section" aria-labelledby="soutenir-title">
 			<div class="wrap">
-				<p class="kicker"><Draft>Ce que vous allez soutenir</Draft></p>
-				<h2 id="soutenir-title" class="h2"><Draft>Une boîte, quatre façons de jouer</Draft></h2>
+				<h2 id="soutenir-title" class="h2">Un jeu, quatre supports ludiques</h2>
 				<p class="lead">{brand.gamePitch}</p>
 
-				<div class="box">
+				<p class="kicker">Pour une expérience en famille :</p>
+				<div id="parents" class="box">
 					<div class="box-lid">
 						<Image src={art.hero} alt="Ki-tämi, Doudou et Tom s'élancent dans un ciel étoilé" widths={[480, 800, 1200, 1600]}
 							sizes="(min-width: 72rem) 68rem, 92vw" />
-						<span class="sticker sticker--pink box-lid-tag"><Draft>Dans la boîte</Draft></span>
+						<span class="sticker sticker--pink box-lid-tag">Chaque mois, vous recevez : </span>
 					</div>
 					<ul class="box-grid">
 						{supports.map((s, i) => (
@@ -145,11 +144,34 @@ const year = new Date().getFullYear();
 						))}
 					</ul>
 					<ul class="box-facts" aria-label="Le jeu en chiffres">
-						<li><strong>{gameFacts.chaptersPerArc} chapitres</strong> <Draft>par âge, de 4 à 10 ans</Draft></li>
-						<li><strong>2 à 4</strong> <Draft>joueurs par jeu de société</Draft></li>
-						<li><strong>10-12 min</strong> <Draft>de jeu vidéo par semaine (4-6 ans)</Draft></li>
+						<li><strong>{gameFacts.chaptersPerArc} chapitres</strong> par âge, de 4 à 10 ans</li>
+						<li><strong>2 à 4</strong> joueurs par jeu de société</li>
+						<li><strong>10-12 min</strong> de jeu vidéo par semaine (4-6 ans)</li>
 					</ul>
-					<p class="box-more"><a href={links.jeu}><Draft>Tout savoir sur le jeu</Draft> →</a></p>
+				</div>
+				<p class="kicker">Pour une expérience en classe :</p>
+				<div id="enseignants" class="box">
+					<div class="box-lid">
+						<Image src={art.hero} alt="Ki-tämi, Doudou et Tom s'élancent dans un ciel étoilé" widths={[480, 800, 1200, 1600]}
+							sizes="(min-width: 72rem) 68rem, 92vw" />
+						<span class="sticker sticker--pink box-lid-tag">Chaque année, vous recevez : </span>
+					</div>
+					<ul class="box-grid">
+						{supportsEN.map((s, i) => (
+							<li class="compartment">
+								<Image src={s.image} alt={s.title} widths={[320, 560, 800]} sizes="(min-width: 60rem) 32rem, 92vw" />
+								<div>
+									<h3><span class="num" aria-hidden="true">{i + 1}</span>{s.title}</h3>
+									<p>{s.text}</p>
+								</div>
+							</li>
+						))}
+					</ul>
+					<ul class="box-facts" aria-label="Le jeu en chiffres">
+						<li><strong>{gameFacts.chaptersPerArcEN} chapitres</strong> par année scolaire, de la moyenne section au CM2</li>
+						<li><strong>2 à 4</strong> joueurs par jeu de société</li>
+						<li><strong>10-12 min</strong> de jeu vidéo par semaine, en classe ou petit groupe</li>
+					</ul>
 				</div>
 			</div>
 		</section>
@@ -157,8 +179,8 @@ const year = new Date().getFullYear();
 		<!-- ============ POURQUOI MAINTENANT ============ -->
 		<section class="why" aria-labelledby="why-title">
 			<div class="wrap">
-				<p class="kicker kicker--dark"><Draft>Pourquoi maintenant</Draft></p>
-				<h2 id="why-title" class="h2"><Draft>Entre 4 et 10 ans, tout se joue</Draft></h2>
+				<p class="kicker kicker--dark">Pourquoi cette tranche d'âge ?</p>
+				<h2 id="why-title" class="h2">Entre 4 et 10 ans, tout se joue</h2>
 				<ol class="why-list">
 					{reasons.map((r, i) => (
 						<li><span class="why-num" aria-hidden="true">{i + 1}</span><p>{r}</p></li>
@@ -178,8 +200,8 @@ const year = new Date().getFullYear();
 		<!-- ============ LA MÉTHODE ============ -->
 		<section class="method" aria-labelledby="method-title">
 			<div class="wrap">
-				<p class="kicker"><Draft>La méthode</Draft></p>
-				<h2 id="method-title" class="h2"><Draft>Trois piliers, issus de la recherche publique</Draft></h2>
+				<p class="kicker">La méthode</p>
+				<h2 id="method-title" class="h2">Les trois piliers de Ki-tämi</h2>
 				<p class="lead">{brand.approachPitch}</p>
 				<ol class="pillars">
 					{pillars.map((p) => (
@@ -200,8 +222,8 @@ const year = new Date().getFullYear();
 		<!-- ============ MUR DES PREUVES ============ -->
 		<section id="preuves" class="proof" aria-labelledby="proof-title">
 			<div class="wrap">
-				<p class="kicker"><Draft>Les preuves</Draft></p>
-				<h2 id="proof-title" class="h2"><Draft>Ils y croient déjà</Draft></h2>
+				<p class="kicker">Pourquoi Ki-tämi ?</p>
+				<h2 id="proof-title" class="h2">Une technologie humaine primée et reconnue</h2>
 				<div class="proof-grid">
 					<ul class="proof-stats">
 						{stats.map((s) => (
@@ -227,7 +249,7 @@ const year = new Date().getFullYear();
 						<figcaption><strong>{videos[1].label}</strong> — {stats[2].label}</figcaption>
 					</figure>
 				</div>
-				<h3 class="h3 partners-title"><Draft>Partenaires, financeurs et écosystème</Draft></h3>
+				<h3 class="h3 partners-title">Ils nous soutiennent et nous accompagnent</h3>
 				<ul class="partners">
 					{partners.map((p) => (
 						<li class:list={['partner', `partner--${p.surface}`]} style={`--logo-h: ${logoHeight(p)}rem`}>
@@ -268,8 +290,8 @@ const year = new Date().getFullYear();
 		<!-- ============ L'ÉQUIPE ============ -->
 		<section id="equipe" class="team" aria-labelledby="team-title">
 			<div class="wrap">
-				<p class="kicker"><Draft>L'équipe derrière</Draft></p>
-				<h2 id="team-title" class="h2"><Draft>Douze personnes, un seul jeu</Draft></h2>
+				<p class="kicker">L'équipe Ki-tämi</p>
+				<h2 id="team-title" class="h2">Douze passionné·e·s, un seul objectif</h2>
 				<p class="lead">{brand.studioPitch}</p>
 				<ul class="team-grid">
 					{team.map((m) => (
@@ -303,7 +325,7 @@ const year = new Date().getFullYear();
 		<!-- ============ JOURNAL ============ -->
 		<section class="journal" aria-labelledby="journal-title">
 			<div class="wrap">
-				<p class="kicker"><Draft>Le journal</Draft></p>
+				<p class="kicker"><Draft>Le blog</Draft></p>
 				<h2 id="journal-title" class="h2"><Draft>Pour aller plus loin</Draft></h2>
 				<ul class="posts">
 					{posts.map((p) => (
@@ -326,7 +348,7 @@ const year = new Date().getFullYear();
 				<Image src={art.doudou} alt="Doudou, le compagnon de Ki-tämi" widths={[240, 480]} sizes="12rem" class="final-doudou" />
 				<div>
 					<h2 id="final-title" class="h2">{brand.ctaTitle}</h2>
-					<p class="final-sub"><Draft>Inscrivez-vous : vous serez parmi les premiers à soutenir Ki-tämi sur MyMoojo.</Draft></p>
+					<p class="final-sub">Inscrivez-vous : vous serez parmi les premiers à accéder à la campagne Ki-tämi sur MyMoojo.com.</p>
 					<a href={links.newsletter} class="btn btn--yellow btn--lg">{brand.ctaLabel}</a>
 				</div>
 			</div>
