@@ -367,8 +367,8 @@ const tierAudiences = [
 				<ul class="posts">
 					{posts.map((p) => (
 						<li>
-							<a href={`/propositions/blog/${p.id}/`}>
-								<span class="post-tag">{p.data.tags[0]}</span>
+							<a href={`/blog/${p.id}/`}>
+								{p.data.tags[0] && <span class="post-tag">{p.data.tags[0]}</span>}
 								<h3>{p.data.title}</h3>
 								<span class="post-more" aria-hidden="true">Lire →</span>
 							</a>

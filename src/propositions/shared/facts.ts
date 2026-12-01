@@ -91,7 +91,7 @@ export const links = {
 	approche: '/approche/',
 	jeu: '/lejeu/',
 	studio: '/piki-and-co/',
-	blog: '/propositions/blog/',
+	blog: '/blog/',
 	legal: { mentions: '/legal/mention', privacy: '/legal/privacy', cookies: '/legal/cookies' },
 	// KitamiLayout.astro, pied de page :
 	socials: [

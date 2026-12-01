@@ -2,29 +2,34 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-/**
- * Blog (« Le journal Ki-tämi »). One Markdown file per article in src/content/blog/.
- * Front matter carries what GEO needs to be quotable: a direct answer (`summary`), a dated,
- * attributed article, its sources, and its FAQ (rendered on the page AND as FAQPage JSON-LD).
- */
+// Blog: one Markdown file in src/content/blog/ = one post at /blog/<file-name>/.
+// How to add or edit a post: docs/blog.md
 const blog = defineCollection({
-	loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
-	schema: z.object({
-		title: z.string(),
-		description: z.string().max(170),
-		/** 2-3 sentences that answer the title on their own: the passage answer engines quote. */
-		summary: z.string(),
-		pubDate: z.coerce.date(),
-		updatedDate: z.coerce.date().optional(),
-		/** Person who signs the article. Unknown → organisation byline + TODO on the page. */
-		author: z.object({ name: z.string(), role: z.string() }).optional(),
-		tags: z.array(z.string()).default([]),
-		faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
-		sources: z.array(z.object({ label: z.string(), href: z.url() })).default([]),
-		/** Where the text comes from (provenance, not shown to readers). */
-		origin: z.string(),
-		draft: z.boolean().default(false),
-	}),
+  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      pubDate: z.coerce.date(),
+      author: z.string().default('Piki & Co'),
+      tags: z.array(z.string()).default([]),
+      draft: z.boolean().default(false),
+      // Path relative to the .md file, e.g. "./my-post-cover.webp".
+      // Astro checks the file exists and resizes it at build time.
+      image: image().optional(),
+    }),
 });
 
-export const collections = { blog };
+// FAQ: one Markdown file per question in src/content/faq/<group>/, e.g. faq/accueil/.
+// File names set the order (01-…, 02-…). How to add or edit a question: docs/faq.md
+const faq = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/faq' }),
+  schema: z.object({
+    // Shown on the page.
+    question: z.string(),
+    // Alternate wording for search engines and AI assistants: structured data only, never shown.
+    variant: z.string().optional(),
+  }),
+});
+
+export const collections = { blog, faq };

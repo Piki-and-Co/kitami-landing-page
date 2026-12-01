@@ -18,11 +18,18 @@ Faits clés :
 - [Notre approche](https://ki-tami.com/approche/): les trois piliers (langues, jeu, numérique au service du lien) et les recommandations sur les écrans.
 - [Le jeu](https://ki-tami.com/lejeu/): jeu vidéo, accompagnement de l'adulte, jeu de société.
 
-## Le journal
+## Le blog
 
-- [Que sont les compétences psychosociales chez l'enfant ?](https://ki-tami.com/propositions/blog/competences-psychosociales-enfant/)
-- [Comment fonctionne le jeu Ki-tämi ?](https://ki-tami.com/propositions/blog/comment-fonctionne-ki-tami/)
-- [La méthode pédagogique et scientifique de Ki-tämi](https://ki-tami.com/propositions/blog/methode-pedagogique-ki-tami/)
+- [Piki & Co présente Ki-tämi à Ludovia](https://ki-tami.com/blog/attendingludovia23/)
+- [Qu'est ce qu'un jeu immersif ?](https://ki-tami.com/blog/immersivegame/)
+- [Les compétences psychosociales](https://ki-tami.com/blog/wheretofindaboutcps/)
+- [La santé mentale positive](https://ki-tami.com/blog/positivementalhealth/)
+- [Une utilisation 'saine' des jeux vidéo](https://ki-tami.com/blog/safeuseofvideogames/)
+- [Les bienfaits du jeu vidéo](https://ki-tami.com/blog/videogamesbenefits/)
+- [Les écrans, les jeux vidéo et les enfants](https://ki-tami.com/blog/screenusebychildren/)
+- [Grandir par les langues](https://ki-tami.com/blog/growingwithbilingualism/)
+- [Le jeu, le meilleur vecteur d'apprentissage](https://ki-tami.com/blog/learningwithgames/)
+- [Bienvenue sur le blog Ki-tämi](https://ki-tami.com/blog/bienvenue/)
 
 ## Le studio
 

@@ -6,20 +6,23 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "blog:images": "node integrations/blog-images.mjs"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.19",
+    "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "^3.7.4",
     "@fontsource-variable/baloo-2": "^5.3.0",
-    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
-    "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/montserrat": "^5.3.0",
-    "@fontsource-variable/nunito": "^5.3.0",
     "astro": "^7.4.2",
     "tarteaucitronjs": "1.37.0"
   },
   "allowScripts": {
     "fsevents@2.3.3": true
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "pagefind": "1.6.0",
+    "typescript": "^6.0.3"
   }
 }

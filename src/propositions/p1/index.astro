@@ -405,8 +405,8 @@ const crew = team.slice(2);
 					<ul class="posts">
 						{posts.map((p) => (
 							<li class="reveal">
-								<a href={`/propositions/blog/${p.id}/`}>
-									<span class="post-tag">{p.data.tags[0]}</span>
+								<a href={`/blog/${p.id}/`}>
+									{p.data.tags[0] && <span class="post-tag">{p.data.tags[0]}</span>}
 									<h3>{p.data.title}</h3>
 									<p>{p.data.description}</p>
 									<time datetime={p.data.pubDate.toISOString()}>{fmt(p.data.pubDate)}</time>

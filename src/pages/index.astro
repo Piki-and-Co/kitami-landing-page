@@ -1,17 +1,7 @@
 ---
-/*
- * Accueil — proof of concept d'après le prototype Lovable du CMO
- * (https://lovable.dev/preview/FrcsinskkN63aEM3ZxMck3scYg2HXXZA, relevé le 2026-11-05).
- *
- * - Textes : repris mot pour mot du prototype.
- * - Couleurs / espacements / breakpoints : repris de la feuille de style servie par le prototype
- *   (tokens oklch + classes Tailwind), traduits en CSS scopé à cette page.
- * - Polices : celles du projet (Caveat Brush pour l'affichage, Montserrat pour le texte)
- *   à la place de Fredoka / Raleway utilisées par le prototype.
- * - Navigation et pied de page (mentions légales, confidentialité, cookies) : KitamiLayout.
- * - Tout ce que le prototype laisse vide est marqué TODO(maintainer), visible sur la page.
- */
+
 import KitamiLayout from '@/layouts/KitamiLayout.astro';
+import Faq from '@/components/Faq.astro';
 import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -23,12 +13,13 @@ import imgLivretParents from '@assets/KitamiLivretParents.webp';
 import imgAppliComp from '@assets/KitamiAppliComp.webp';
 import posterVideo1 from '@assets/videos/JeuVideoKitami-Demo.webp';
 import posterVideo2 from '@assets/videos/PrixLaurenceSchmoll.webp';
+import { ids } from '@/lib/structured-data';
 
 const stats = [
 	{ value: "10 ans", label: "de recherche académique française" },
 	{ value: "+ 70 enfants", label: "nous ont aidé à développer Ki-tämi" },
 	{ value: "Prix de l'innovation 2026", label: "décerné par le Pôle Universitaire d'Innovation Alsace" },
-	{ value: "DeepTech", label: "Label décerné en 2025 par la Banque Pour L'Innovation (BPI)" },
+	{ value: "DeepTech", label: "Label décerné en 2025 par la Banque Publique d'Investissement (BPI)" },
 ];
 
 const supports = [
@@ -71,7 +62,8 @@ const videos = await Promise.all(videoList.map(async (v) => ({
 
 <KitamiLayout
 	title="Le jeu multi-support des 4-10 ans"
-	description="Ki-Tämi : jeu vidéo, jeu de plateau et livret de l'adulte pour renforcer les compétences humaines des enfants par leur éveil à l'anglais."
+	description="Ki-tämi : jeu vidéo, jeu de plateau et livret de l'adulte pour renforcer les compétences humaines des enfants par leur éveil à l'anglais."
+	about={[{ '@id': ids.product }]}
 >
 	<div class="accueil">
 
@@ -80,7 +72,8 @@ const videos = await Promise.all(videoList.map(async (v) => ({
 			<div class="hero-container">
 				<div>
 					<h1 class="hero-logo">
-						<Image src={logoKitamiLight} alt="Ki-Tämi" width={965} height={465} loading="eager" format="webp" />
+						<Image src={logoKitamiLight} alt="" width={965} height={465} loading="eager" format="webp" />
+						<span class="visually-hidden">Ki-tämi, le jeu multi-support des 4-10 ans</span>
 					</h1>
 					<p class="hero-tagline">
 					Le 1<sup>er</sup> jeu narratif multi-support qui renforce les compétences humaines de vos enfants,
@@ -109,12 +102,12 @@ const videos = await Promise.all(videoList.map(async (v) => ({
 		<!-- Crowdfunding -->
 		<section class="block block--center">
 			<p class="title title--lead">Donnez vie à Ki-tämi avec nous !</p>
-			<a href="https://app.mymoojo.com/project/ki-tami" class="btn-crowdfunding" data-todo="crowdfunding-url">Participez à notre campagne de crowdfunding !</a>
+			<a href="https://app.mymoojo.com/project/ki-tami" class="btn-crowdfunding" data-todo="crowdfunding-url">Être prévenu du lancement de notre campagne de crowdfunding !</a>
 		</section>
 
-		<!-- Ki-Tämi, c'est : -->
+		<!-- Ki-tämi, c'est : -->
 		<section class="block block--wide">
-			<h2 class="title">Ki-Tämi, c'est :</h2>
+			<h2 class="title">Ki-tämi, c'est :</h2>
 			<div class="supports">
 				{supports.map((s) => (
 					<figure class="support">
@@ -137,7 +130,7 @@ const videos = await Promise.all(videoList.map(async (v) => ({
 
 		<!-- Vidéos -->
 		<section class="block block--wide">
-			<h2 class="title">Découvrez Ki-Tämi en vidéo</h2>
+			<h2 class="title">Découvrez Ki-tämi en vidéo</h2>
 			<div class="videos">
 				{videos.map((v) => v.src && v.poster ? (
 					<figure class="video">
@@ -180,45 +173,20 @@ const videos = await Promise.all(videoList.map(async (v) => ({
 		</section>
 
 		<!-- Newsletter -->
-		<section class="block block--form">
-			<p class="title title--lead">Vous souhaitez vous inscrire à notre newsletter ?</p>
-			<!-- Même liste Brevo que /inscription : on transmet l'e-mail à cette page, qui porte
-			     les champs obligatoires, le consentement RGPD et le reCAPTCHA.
-			     Pas d'attribut name sur le champ : sans JS, l'e-mail ne finit jamais dans l'URL. -->
-			<form class="newsletter" id="newsletter-handoff" action="/inscription/" method="get">
-				<label class="visually-hidden" for="newsletter-email">Votre adresse e-mail</label>
-				<input id="newsletter-email" type="email" required placeholder="Votre adresse e-mail" autocomplete="email" />
-				<button type="submit">Inscrivez-vous</button>
-			</form>
+		<!-- Simple lien vers /inscription, qui porte le formulaire Brevo (champs, consentement RGPD, reCAPTCHA). -->
+		<section class="block block--newsletter">
+			<div class="newsletter">
+				<p class="title title--lead">Vous souhaitez vous inscrire à notre newsletter ?</p>
+				<a class="newsletter-cta" href="/inscription/">Inscrivez-vous</a>
+			</div>
 		</section>
-
-		<!-- Réseaux -->
-		<!--<nav class="socials" aria-label="Réseaux sociaux">-->
-		<!--	{socials.map((s) => s.href-->
-		<!--		? <a href={s.href} target="_blank" rel="noopener noreferrer">{s.name}</a>-->
-		<!--		: <a href="#" data-todo="social-url">{s.name} <span class="todo todo&#45;&#45;inline">TODO(maintainer) : URL</span></a>-->
-		<!--	)}-->
-		<!--</nav>-->
-
 	</div>
+
+	<!-- FAQ : contenu dans src/content/faq/accueil/ (un fichier par question) -->
+	<Faq group="accueil" />
 </KitamiLayout>
 
 <script>
-	// Newsletter : l'e-mail passe par sessionStorage (jamais par l'URL, lue par gtag/Ads)
-	// puis /inscription le pré-remplit. Clé partagée avec src/pages/inscription/index.astro.
-	const HANDOFF_KEY = 'kitami-newsletter-email';
-	const form = document.querySelector<HTMLFormElement>('#newsletter-handoff');
-	form?.addEventListener('submit', (e) => {
-		e.preventDefault();
-		const email = form.querySelector<HTMLInputElement>('#newsletter-email')?.value.trim();
-		try {
-			if (email) sessionStorage.setItem(HANDOFF_KEY, email);
-		} catch {
-			// Stockage indisponible (navigation privée stricte…) : l'utilisateur ressaisira l'e-mail.
-		}
-		window.location.assign(form.action);
-	});
-
 	// Vidéos : clic sur une carte -> pop-in (<dialog> natif : focus piégé, Échap ferme,
 	// focus rendu à la carte), lecture avec le son. Fermeture -> pause.
 	const dialog = document.querySelector<HTMLDialogElement>('.video-dialog');
@@ -290,7 +258,7 @@ const videos = await Promise.all(videoList.map(async (v) => ({
 	.btn-crowdfunding,
 	.reason-num,
 	.video-label,
-	.newsletter button {
+	.newsletter-cta {
 		font-family: var(--font-display);
 		font-weight: 400;
 	}
@@ -382,7 +350,7 @@ const videos = await Promise.all(videoList.map(async (v) => ({
 	}
 	.block--wide   { max-width: 72rem; }
 	.block--narrow { max-width: 56rem; padding-block: 4rem; }
-	.block--form   { max-width: 42rem; text-align: center; }
+	.block--newsletter { max-width: 56rem; }
 	.block--center { text-align: center; }
 
 	.title {
@@ -605,38 +573,31 @@ const videos = await Promise.all(videoList.map(async (v) => ({
 	:global(html:has(.video-dialog[open])) { overflow: hidden; }
 
 	/* --- Newsletter --- */
+	/* Titre et bouton : empilés et centrés sur mobile, sur une ligne (groupe centré) dès 48rem. */
 	.newsletter {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		margin-top: 1.5rem;
+		align-items: center;
+		justify-content: center;
+		gap: 1.5rem;
 	}
-	.newsletter input {
-		flex: 1;
-		padding: 1rem 1.5rem;
-		border: 1px solid var(--night-input);
-		border-radius: 9999px;
-		background: color-mix(in oklab, var(--night-card) 60%, transparent);
-		color: var(--night-foreground);
-		font: inherit;
-	}
-	.newsletter input::placeholder { color: var(--night-muted-fg); }
-	.newsletter input:focus {
-		outline: none;
-		box-shadow: 0 0 0 2px var(--night-primary);
-	}
-	.newsletter button {
+	.newsletter-cta {
+		flex-shrink: 0;
 		padding: 1rem 2rem;
-		border: none;
 		border-radius: 9999px;
 		background: var(--night-accent);
 		color: var(--night-accent-fg);
 		font-size: 1.125rem;
 		line-height: 1.55;
-		cursor: pointer;
+		white-space: nowrap;
+		text-decoration: none;
 		transition: transform 0.15s cubic-bezier(.4, 0, .2, 1);
 	}
-	.newsletter button:hover { transform: scale(1.05); }
+	.newsletter-cta:hover { transform: scale(1.05); }
+	.newsletter-cta:focus-visible {
+		outline: 3px solid var(--night-foreground);
+		outline-offset: 3px;
+	}
 
 	/* --- Réseaux --- */
 	.socials {
@@ -675,25 +636,16 @@ const videos = await Promise.all(videoList.map(async (v) => ({
 	.block > .todo { display: table; margin-inline: auto; }
 	.todo--inline { margin: 0 0 0 0.25rem; padding: 0 0.4rem; font-size: 0.7rem; }
 
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
 	/* --- Breakpoints du prototype (Tailwind sm / md / lg) --- */
 	@media (min-width: 40rem) {
 		.stats { grid-template-columns: repeat(2, 1fr); }
-		.newsletter { flex-direction: row; }
 	}
 	@media (min-width: 48rem) {
 		.hero-logo img { max-width: 32rem; }
 		.hero-tagline { font-size: 1.875rem; line-height: 1.375; }
 		.supports { grid-template-columns: repeat(2, 1fr); }
 		.videos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		.newsletter { flex-direction: row; gap: 2rem; }
 		.block--center .title--lead { font-size: 2.25rem; line-height: 1.11; }
 		.btn-crowdfunding { font-size: 1.875rem; line-height: 1.2; }
 	}

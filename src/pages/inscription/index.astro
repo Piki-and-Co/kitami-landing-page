@@ -5,6 +5,7 @@ import KitamiLayout from '@/layouts/KitamiLayout.astro';
 <KitamiLayout
   title="Inscription"
   description="Rejoignez la communauté Piki & Co et suivez les aventures de Ki-tämi !"
+  breadcrumbs={[{ name: 'Inscription', href: '/inscription/' }]}
 >
   <Fragment slot="head">
     <link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css" />
@@ -31,8 +32,10 @@ import KitamiLayout from '@/layouts/KitamiLayout.astro';
         border-radius: 1rem;
         padding: 2rem;
       }
-      #form-title p {
+      #form-title h1 {
         font-family: var(--font-display);
+        font-weight: 400;
+        line-height: 1.6;
         font-size: 2rem;
         color: var(--white);
         text-align: center;
@@ -87,7 +90,7 @@ import KitamiLayout from '@/layouts/KitamiLayout.astro';
           action="https://d83ccb86.sibforms.com/serve/MUIFADWLy0XP-ZwVPt5A5pZp1tFIBd9OLwPZOIp5yentOzqqIfrBF15IZ-_2ASOqPfnWIo8c2Ze6UHX0vbTWye4BIs7myQm04DMCyTpo8WUVU-jiFz7vL3ppmjOis0Egl3IHc6AXQgDzwXrcZdUaXB_9cqwSYJQIkMdcPhMe9cE41T4d8pGw8B-d7xuAVFzyBSa6cQCkYgoyr5YxnA=="
           data-type="subscription"
         >
-          <div id="form-title"><p>Rejoignez la communauté !</p></div>
+          <div id="form-title"><h1>Rejoignez la communauté !</h1></div>
 
           <div class="explicative-text">
             <p>
@@ -208,18 +211,6 @@ import KitamiLayout from '@/layouts/KitamiLayout.astro';
     var AUTOHIDE = Boolean(1);
   </script>
   <script src="https://sibforms.com/forms/end-form/build/main.js" is:inline></script>
-  <script>
-    // Pré-remplissage depuis le formulaire newsletter de l'accueil (clé partagée avec src/pages/index.astro).
-    const HANDOFF_KEY = 'kitami-newsletter-email';
-    try {
-      const email = sessionStorage.getItem(HANDOFF_KEY);
-      sessionStorage.removeItem(HANDOFF_KEY);
-      const field = document.querySelector<HTMLInputElement>('#EMAIL');
-      if (email && field && !field.value) field.value = email;
-    } catch {
-      // Stockage indisponible : le champ reste vide.
-    }
-  </script>
 <script src="https://www.google.com/recaptcha/api.js?render=6LfDOhQsAAAAAP1op3mXkpeQaln-uQ0ucAESOmXG&hl=fr" async defer is:inline></script>
 </KitamiLayout>
 <style>
