@@ -5,8 +5,9 @@ import KitamiLayout from '@/layouts/KitamiLayout.astro';
 <KitamiLayout title="Politique de cookies" description="Politique de cookies et traceurs de ki-tami.com, un site édité par Piki & Co.">
   <style>
     table { width: 100%; border-collapse: collapse; margin: 1rem 0 2rem; font-size: 0.875rem; }
-    th, td { border: 1px solid var(--light-purple); padding: 0.6rem 0.8rem; text-align: left; }
-    th { background: var(--light-purple); font-weight: 600; color: var(--dark-purple); }
+    th, td { border: 2px solid var(--night); padding: 0.6rem 0.8rem; text-align: left; }
+    td { background: var(--white); }
+    th { background: var(--night); font-weight: 700; color: var(--cream); }
   </style>
 
   <div class="mentions section">
@@ -46,7 +47,7 @@ import KitamiLayout from '@/layouts/KitamiLayout.astro';
           <td>SEARCH_SAMESITE</td>
           <td>.google.com</td>
           <td>Tiers</td>
-          <td>6 mois</td>
+          <td>13 mois</td>
           <td>Cookie technique utilisé par Google pour gérer les règles « SameSite » du navigateur.</td>
         </tr>
         <tr>
@@ -73,8 +74,29 @@ import KitamiLayout from '@/layouts/KitamiLayout.astro';
         </tbody>
       </table>
 
-      <h2>Cookies marketing (à venir)</h2>
-      <p>Nous prévoyons d'intégrer prochainement des outils marketing (Google Ads, Meta/Facebook Pixel). Ces cookies ne seront jamais déposés sans votre consentement préalable. Cette page sera mise à jour en conséquence.</p>
+      <h2>Cookies marketing</h2>
+      <p>Avec votre accord, nous utilisons Google Ads pour mesurer l'efficacité de nos annonces, par exemple savoir si une inscription fait suite à un clic sur l'une d'elles. Ces cookies ne sont déposés qu'après votre consentement.</p>
+      <table>
+        <thead>
+        <tr><th>Identifiant</th><th>Domaine</th><th>Expiration</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+        <tr>
+          <td>_gcl_au</td>
+          <td>.ki-tami.com</td>
+          <td>Première partie</td>
+          <td>90 jours</td>
+          <td>Mesure les conversions (inscriptions) issues de nos annonces.</td>
+        </tr>
+        <tr>
+          <td>_gcl_aw</td>
+          <td>.ki-tami.com</td>
+          <td>Première partie</td>
+          <td>90 jours</td>
+          <td>Conserve l'identifiant du clic sur une annonce Google pour attribuer la conversion. Déposé seulement si vous arrivez par une annonce.</td>
+        </tr>
+        </tbody>
+      </table>
 
       <h2>Gérer vos préférences</h2>
       <p>Lors de votre première visite, un bandeau vous propose d'accepter ou de refuser les cookies. Vous pouvez modifier vos choix à tout moment en cliquant sur <strong><a href="#" onclick="tarteaucitron.userInterface.openPanel();return false;">Gérer mes cookies</a></strong>.

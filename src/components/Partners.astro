@@ -1,0 +1,44 @@
+---
+/**
+ * Supporters' logos, shared by the home page and the studio page (one list: facts.ts › partners).
+ *
+ * - Every tile has the same box (size, radius, border); only its colour changes, from `surface`:
+ *   'dark' = site surface, 'light' = white (dark logos, and logos whose file has a white background),
+ *   'own' = the file has a coloured background of its own: shown as a rounded badge on a dark tile.
+ * - Rows: 2, 3, 4 logos depending on the width, then two rows of the same length (--half);
+ *   an incomplete row stays centred.
+ * - Display height inversely proportional to the square root of the width/height ratio, for a
+ *   comparable visual weight (a square logo is not dwarfed by a wide one).
+ */
+import { Image } from 'astro:assets';
+import { partners } from '@/data/facts';
+
+const logoHeight = (p: (typeof partners)[number]) =>
+	Math.min(4.75, Math.max(2.25, 5.2 / Math.sqrt(p.logo.width / p.logo.height))).toFixed(2);
+---
+<ul class="partners" style={`--half: ${Math.ceil(partners.length / 2)}`}>
+	{partners.map((p) => (
+		<li class:list={['partner', `partner--${p.surface}`]} style={`--logo-h: ${logoHeight(p)}rem`}>
+			<Image src={p.logo} alt={p.name} height={96} densities={[1, 2]} loading="lazy" />
+		</li>
+	))}
+</ul>
+
+<style>
+	.partners {
+		--cols: 2;
+		list-style: none; padding: 0; margin: 1.5rem 0 0;
+		display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem;
+	}
+	@media (min-width: 36rem) { .partners { --cols: 3; } }
+	@media (min-width: 48rem) { .partners { --cols: 4; } }
+	@media (min-width: 60rem) { .partners { --cols: var(--half); } }
+	.partner {
+		flex: 0 0 calc((100% - (var(--cols) - 1) * 0.75rem) / var(--cols));
+		display: grid; place-items: center; height: 7rem; padding: 1rem;
+		border-radius: 1rem; background: var(--surface); border: 1px solid rgb(255 255 255 / 0.1);
+	}
+	.partner--light { background: #fff; border-color: #fff; }
+	.partner--own img { border-radius: 0.5rem; }
+	.partner img { display: block; width: auto; height: var(--logo-h, 3.5rem); max-width: 100%; object-fit: contain; }
+</style>

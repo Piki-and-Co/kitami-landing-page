@@ -20,7 +20,7 @@ const blog = defineCollection({
     }),
 });
 
-// FAQ: one Markdown file per question in src/content/faq/<group>/, e.g. faq/accueil/.
+// FAQ: one Markdown file per question in src/content/faq/<theme>/, e.g. faq/cps/ (themes: src/lib/faq.ts).
 // File names set the order (01-…, 02-…). How to add or edit a question: docs/faq.md
 const faq = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/faq' }),
@@ -29,6 +29,8 @@ const faq = defineCollection({
     question: z.string(),
     // Alternate wording for search engines and AI assistants: structured data only, never shown.
     variant: z.string().optional(),
+    // Position in the home-page FAQ (1 = first). Absent: the question appears on /faq/ only.
+    landing: z.number().int().positive().optional(),
   }),
 });
 

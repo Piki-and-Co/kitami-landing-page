@@ -39,6 +39,14 @@ export default defineConfig({
 	site: 'https://ki-tami.com',
 	output: 'static',
 	compressHTML: true,
+	// Site à une page (2026-12-03) : les anciennes pages renvoient vers leur thème de /faq/.
+	// GitHub Pages ne sait pas faire de vraie 301 : Astro écrit une page de redirection immédiate
+	// (meta refresh 0 + lien canonique), que Google traite comme une redirection permanente.
+	redirects: {
+		'/cps': '/faq/#cps',
+		'/approche': '/faq/#recherche',
+		'/lejeu': '/faq/#le-jeu',
+	},
 	integrations: [
 		tarteaucitron(),
 		blogImages(),

@@ -1,26 +1,28 @@
 /* ================================
 	Ki-tämi — Blog
-	Same vocabulary as the other pages: a gradient header band (white text,
-	Caveat Brush titles), then a light purple band holding white cards.
+	Same vocabulary as the other pages (proposition 2 look): a dark gradient header band
+	(Baloo 2 titles, Caveat Brush label), then a cream band holding white cards outlined in night.
 ================================ */
 
 /* Header band */
 .blog-hero {
-	background: linear-gradient(to bottom, var(--kitami-bg-start), var(--kitami-bg-end));
-	color: var(--white);
+	background: var(--hero-gradient);
+	color: var(--text);
 	padding: 4rem 0 3.5rem;
 }
 
 .blog-hero a {
-	color: var(--hair-blue);
+	color: var(--yellow);
 }
 
 .blog-eyebrow {
-	font-size: 0.8rem;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.1em;
-	margin-bottom: 0.75rem;
+	display: inline-block;
+	margin-bottom: 0.5rem;
+	font-family: var(--font-hand);
+	font-size: 1.5rem;
+	line-height: 1.1;
+	color: var(--yellow);
+	transform: rotate(-2deg);
 }
 
 .blog-hero h1 {
@@ -31,8 +33,8 @@
 	max-width: 44rem;
 	margin: 0 auto;
 	font-size: 1.05rem;
-	line-height: 1.8;
-	opacity: 0.9;
+	line-height: 1.75;
+	color: var(--muted);
 }
 
 .blog-back {
@@ -49,12 +51,12 @@
 
 /* Light band */
 .blog-body {
-	background: var(--light-purple);
+	background: var(--cream);
 	padding: 3rem 0 var(--section-gap);
 }
 
 .blog-body a {
-	color: var(--deep-blue);
+	color: var(--plum);
 }
 
 /* Tags */
@@ -78,33 +80,34 @@
 	display: inline-block;
 	position: relative;
 	z-index: 1; /* above the card's full-surface link */
-	padding: 0.25rem 0.75rem;
-	border: 1px solid var(--pikico-accent);
+	padding: 0.2rem 0.75rem;
+	border: 2px solid var(--night);
 	border-radius: 2rem;
 	background: var(--white);
-	color: var(--pikico-accent) !important;
+	color: var(--night) !important;
 	font-size: 0.8rem;
-	font-weight: 600;
+	font-weight: 700;
 	text-decoration: none;
 	transition: background-color 0.2s, color 0.2s;
 }
 
 .blog-tag:hover,
 .blog-tag--active {
-	background: var(--pikico-accent);
-	color: var(--white) !important;
+	background: var(--pink);
+	color: var(--night) !important;
 }
 
 /* On the gradient band */
 .blog-hero .blog-tag {
 	background: transparent;
-	border-color: var(--hair-blue);
-	color: var(--hair-blue) !important;
+	border-color: rgb(255 255 255 / 0.4);
+	color: var(--text) !important;
 }
 
 .blog-hero .blog-tag:hover {
-	background: var(--hair-blue);
-	color: var(--kitami-bg-start) !important;
+	border-color: var(--yellow);
+	background: var(--yellow);
+	color: var(--night) !important;
 }
 
 .blog-count {
@@ -126,26 +129,27 @@
 	flex-direction: column;
 	gap: 0.75rem;
 	background: var(--white);
-	border: 2px solid var(--light-purple);
-	border-radius: 0.75rem;
-	padding: 1.75rem;
-	box-shadow: 0 10px 30px -10px rgba(18, 19, 44, 0.3);
-	color: var(--dark-purple);
-	transition: transform 0.2s, box-shadow 0.2s;
+	border: 2px solid var(--night);
+	border-radius: var(--radius);
+	padding: 1.5rem;
+	color: var(--ink-soft);
+	transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* Comme les cartes du journal de la proposition 2 : la carte monte, le cadre passe au rose */
 .blog-card:hover,
 .blog-card:focus-within {
-	transform: translateY(-2px);
-	box-shadow: 0 14px 34px -10px rgba(18, 19, 44, 0.4);
+	transform: translateY(-4px);
+	border-color: var(--pink);
+	box-shadow: 6px 6px 0 var(--pink);
 }
 
 .blog-card h2 {
-	font-family: var(--font-body);
-	font-size: 1.15rem;
-	font-weight: 700;
-	line-height: 1.35;
-	color: var(--dark-purple);
+	font-family: var(--font-display);
+	font-size: 1.35rem;
+	font-weight: 800;
+	line-height: 1.15;
+	color: var(--night);
 }
 
 .blog-card-link {
@@ -166,7 +170,7 @@
 }
 
 .blog-card:focus-within {
-	outline: 3px solid var(--pikico-accent);
+	outline: 3px solid var(--plum);
 	outline-offset: 2px;
 }
 
@@ -190,13 +194,13 @@
 	margin: 0 auto 2.5rem;
 	text-align: left;
 	--pagefind-ui-scale: 0.95;
-	--pagefind-ui-primary: var(--pikico-accent);
-	--pagefind-ui-text: var(--dark-purple);
+	--pagefind-ui-primary: var(--plum);
+	--pagefind-ui-text: var(--night);
 	--pagefind-ui-background: var(--white);
-	--pagefind-ui-border: var(--pikico-accent);
-	--pagefind-ui-tag: var(--light-purple);
-	--pagefind-ui-border-width: 1px;
-	--pagefind-ui-border-radius: 0.5rem;
+	--pagefind-ui-border: var(--night);
+	--pagefind-ui-tag: var(--cream);
+	--pagefind-ui-border-width: 2px;
+	--pagefind-ui-border-radius: 1rem;
 	--pagefind-ui-font: var(--font-body);
 }
 
@@ -211,7 +215,7 @@
 	padding: 0.75rem 1rem;
 	background: var(--white);
 	border-radius: 0.5rem;
-	border: 1px dashed var(--pikico-accent);
+	border: 2px dashed var(--plum);
 }
 
 /* Article */
@@ -219,21 +223,25 @@
 	max-width: 50rem;
 	margin: 0 auto;
 	background: var(--white);
-	border-radius: 0.75rem;
+	border: 2px solid var(--night);
+	border-radius: var(--radius);
 	padding: clamp(1.5rem, 5vw, 3.5rem);
-	box-shadow: 0 10px 30px -10px rgba(18, 19, 44, 0.3);
 	text-align: left;
-	color: var(--dark-purple);
+	color: var(--ink-soft);
 	font-size: 1.05rem;
 	line-height: 1.75;
 }
 
+.blog-article.prose h2,
+.blog-article.prose h3 {
+	color: var(--night);
+}
 .blog-article.prose h2 {
-	color: var(--pikico-accent);
+	font-size: clamp(1.6rem, 4vw, 2.1rem);
 }
 
 .blog-article.prose strong {
-	color: var(--pikico-accent);
+	color: var(--plum);
 }
 
 .blog-article.prose li {
@@ -252,6 +260,6 @@
 
 .blog-article.prose hr {
 	border: none;
-	border-top: 1px solid var(--light-purple);
+	border-top: 2px dashed rgb(28 8 41 / 0.2);
 	margin: 2.5rem 0;
 }

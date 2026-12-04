@@ -1,11 +1,17 @@
 ---
 /**
  * FAQ block: collapsed questions (+ / −) and the matching FAQPage structured data,
- * both built from the same files in src/content/faq/<group>/ so they never drift apart.
+ * both built from the same files in src/content/faq/<theme>/ so they never drift apart.
  * Adding or editing a question: docs/faq.md
+ *
+ *   <Faq group="cps" />          one theme (folder)
+ *   <Faq landing id="faq" />     the questions flagged `landing`, in that order (home page)
+ *
+ * Content passed as children is shown under the questions (e.g. a link to /faq/).
  */
 import { getCollection, render } from 'astro:content';
 import { frenchSpacing } from '@/lib/blog';
+import { faqPageSchema } from '@/lib/faq';
 
 // Question as displayed: French spacing (no "?" alone on a line) and "Ki-tämi" never
 // split at its hyphen. The text itself is unchanged.
@@ -15,44 +21,35 @@ const displayQuestion = (q: string) =>
   escapeHtml(frenchSpacing(q)).replace(/Ki-tämi/g, '<span class="nowrap">Ki-tämi</span>');
 
 interface Props {
-  /** Folder under src/content/faq/, e.g. "accueil". */
-  group: string;
+  /** Folder under src/content/faq/, e.g. "cps". */
+  group?: string;
+  /** Home-page selection: questions with a `landing` position, sorted by it. */
+  landing?: boolean;
   eyebrow?: string;
   id?: string;
+  /** Emit the FAQPage structured data. Off when the page emits one FAQPage for several blocks (/faq/). */
+  schema?: boolean;
 }
 
-const { group, eyebrow = 'Questions fréquentes', id = `faq-${group}` } = Astro.props;
+const {
+  group,
+  landing = false,
+  eyebrow = 'Questions fréquentes',
+  id = landing ? 'faq' : `faq-${group}`,
+  schema = true,
+} = Astro.props;
 
-const entries = (await getCollection('faq', (e) => e.id.startsWith(`${group}/`)))
-  .sort((a, b) => a.id.localeCompare(b.id));
+const entries = landing
+  ? (await getCollection('faq', (e) => e.data.landing !== undefined))
+      .sort((a, b) => a.data.landing! - b.data.landing!)
+  : (await getCollection('faq', (e) => e.id.startsWith(`${group}/`)))
+      .sort((a, b) => a.id.localeCompare(b.id));
 
 const items = await Promise.all(entries.map(async (entry) => ({ entry, ...(await render(entry)) })));
 
-// Structured data: same question and answer as shown. TODO markers are left out and
-// site-relative links become absolute (the data is read without the page around it).
-const toAnswerHtml = (html = '') =>
-  html
-    .replace(/\s*<mark class="todo">[\s\S]*?<\/mark>/g, '')
-    .replace(/<!--[\s\S]*?-->\s*/g, '')
-    // Google accepts a limited set of tags in answers: a nested collapsible
-    // ("Pour aller plus loin") becomes a bold line followed by its content.
-    .replace(/<summary>([\s\S]*?)<\/summary>/g, '<p><strong>$1</strong></p>')
-    .replace(/<\/?details[^>]*>/g, '')
-    .replace(/href="(\/[^"]*)"/g, (_, path) => `href="${new URL(path, Astro.site).href}"`)
-    .trim();
-
-const faqSchema = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  '@id': new URL(`${Astro.url.pathname}#${id}`, Astro.site).href,
-  inLanguage: 'fr-FR',
-  mainEntity: entries.map((entry) => ({
-    '@type': 'Question',
-    name: entry.data.question,
-    ...(entry.data.variant ? { alternateName: entry.data.variant } : {}),
-    acceptedAnswer: { '@type': 'Answer', text: toAnswerHtml(entry.rendered?.html) },
-  })),
-});
+const faqSchema = schema
+  ? JSON.stringify(faqPageSchema(entries, new URL(`${Astro.url.pathname}#${id}`, Astro.site).href, Astro.site!))
+  : undefined;
 ---
 
 {items.length > 0 && (
@@ -61,81 +58,114 @@ const faqSchema = JSON.stringify({
       <h2 class="faq-eyebrow" id={`${id}-title`}>{eyebrow}</h2>
       {items.map(({ entry, Content }) => (
         <details class="faq-item">
-          <summary set:html={displayQuestion(entry.data.question)} />
+          <summary>
+            {/* One wrapper: summary is a flex row, so loose text and .nowrap spans would each become a column. */}
+            <span class="faq-question" set:html={displayQuestion(entry.data.question)} />
+          </summary>
           <div class="faq-answer">
             <Content />
           </div>
         </details>
       ))}
+      <slot />
     </div>
-    <script type="application/ld+json" set:html={faqSchema} />
+    {faqSchema && <script type="application/ld+json" set:html={faqSchema} />}
   </section>
 )}
 
 <style>
+  /* Bandeau crème de la proposition 2 */
   .faq {
-    background: var(--light-purple);
-    color: var(--dark-purple);
-    padding: 3rem 0;
+    background: var(--cream);
+    color: var(--night);
+    padding: 4.5rem 0;
   }
 
   .faq-container {
-    max-width: var(--max-width);
+    max-width: 52rem;
     margin: 0 auto;
     padding: 0 5%;
   }
 
-  /* Same look as the "Questions fréquentes" label on the CPS page */
+  /* Titre de section, comme « Questions fréquentes » dans la proposition 2 */
   .faq-eyebrow {
-    font-family: var(--font-body);
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    font-family: var(--font-display, var(--display));
+    font-size: clamp(2.1rem, 6vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1.05;
     text-align: center;
-    margin-bottom: 0.75rem;
+    margin-bottom: 2rem;
   }
 
+  /* Cartes blanches cerclées de nuit, pastille + / – rose puis jaune (proposition 2) */
   .faq-item {
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
     overflow: hidden;
-    border-radius: 0.5rem;
+    border: 2px solid var(--night);
+    border-radius: 1.25rem;
+    background: var(--white, #fff);
     text-align: left;
   }
 
   summary {
-    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 44px;
+    padding: 1rem 1.25rem;
     cursor: pointer;
-    font-weight: bold;
-    transition: background-color 0.3s;
-    color: var(--dark-purple);
+    font-weight: 700;
+    font-size: 1.02rem;
+    color: var(--night);
     list-style: none;
   }
+  .faq-question { flex: 1; min-width: 0; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; float: right; margin-left: 1rem; }
-  details[open] > summary::after { content: "−"; }
+
+  /* Children of the block, e.g. the home page's link to /faq/ */
+  .faq-container > :global(.faq-more) {
+    margin-top: 1.5rem;
+    text-align: center;
+    font-weight: 700;
+  }
+  .faq-container > :global(.faq-more a) { color: var(--plum); }
+  summary::after {
+    content: "+";
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    background: var(--pink);
+    font-family: var(--font-display, var(--display));
+    font-size: 1.4rem;
+    font-weight: 800;
+  }
+  details[open] > summary::after { content: "–"; background: var(--yellow); }
 
   /* Drawn inside: the item's overflow:hidden would clip an outside outline */
   summary:focus-visible {
-    outline: 3px solid var(--pikico-accent);
+    outline: 3px solid var(--plum);
     outline-offset: -3px;
-    border-radius: 0.5rem;
+    border-radius: 1.1rem;
   }
 
   /* Inserted with set:html, so it does not carry the scoped attribute */
-  summary :global(.nowrap) {
+  .faq-question :global(.nowrap) {
     white-space: nowrap;
   }
 
   .faq-answer {
-    padding: 0 1.5rem 0.5rem;
+    padding: 0 1.25rem 0.75rem;
   }
 
   /* The answer comes from Markdown, so its elements are styled through :global() */
   .faq-answer :global(p),
   .faq-answer :global(ul) {
     padding: 0.5rem 0;
-    color: var(--dark-purple);
+    color: var(--ink-soft);
   }
 
   .faq-answer :global(ul),
@@ -145,7 +175,7 @@ const faqSchema = JSON.stringify({
 
   .faq-answer :global(ol) {
     padding: 0.5rem 0;
-    color: var(--dark-purple);
+    color: var(--ink-soft);
   }
 
   /* Nested list (e.g. a category and its numbered skills) */
@@ -159,13 +189,13 @@ const faqSchema = JSON.stringify({
   }
 
   .faq-answer :global(a) {
-    color: var(--deep-blue);
+    color: var(--plum);
   }
 
   .faq-answer :global(h3) {
     padding: 0.5rem 0;
     font-size: 1.05rem;
-    color: var(--dark-purple);
+    color: var(--ink-soft);
   }
 
   /* Source note under an answer */
@@ -186,7 +216,7 @@ const faqSchema = JSON.stringify({
     cursor: pointer;
     font-size: 0.95rem;
     font-weight: 600;
-    color: var(--dark-purple);
+    color: var(--ink-soft);
     list-style: none;
   }
 
@@ -195,7 +225,7 @@ const faqSchema = JSON.stringify({
   .faq-answer :global(details.faq-child[open] > summary::after) { content: "−"; }
 
   .faq-answer :global(details.faq-child > summary:focus-visible) {
-    outline: 3px solid var(--pikico-accent);
+    outline: 3px solid var(--plum);
     outline-offset: 2px;
     border-radius: 0.25rem;
   }
@@ -204,10 +234,10 @@ const faqSchema = JSON.stringify({
     display: inline-block;
     margin-left: 0.25rem;
     padding: 0 0.4rem;
-    border: 2px dashed var(--dark-yellow);
+    border: 2px dashed var(--dark-yellow, var(--yellow));
     border-radius: 0.5rem;
     background: rgba(0, 0, 0, 0.75);
-    color: var(--dark-yellow);
+    color: var(--dark-yellow, var(--yellow));
     font-size: 0.75rem;
     font-weight: 700;
   }

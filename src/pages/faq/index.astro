@@ -1,0 +1,79 @@
+---
+/**
+ * Toutes les questions, par thème (site à une page, décision du mainteneur 2026-12-03).
+ * Remplace les FAQ des anciennes pages CPS, approche et jeu (redirigées ici, astro.config.mjs).
+ * Une question = un fichier de src/content/faq/<thème>/ ; thèmes et ordre : src/lib/faq.ts.
+ * Un seul FAQPage pour toute la page (chaque bloc a schema={false}).
+ */
+import { getCollection } from 'astro:content';
+import KitamiLayout from '@/layouts/KitamiLayout.astro';
+import Faq from '@/components/Faq.astro';
+import { faqThemes, faqPageSchema } from '@/lib/faq';
+import { ids } from '@/lib/structured-data';
+
+const order = faqThemes.map((t) => t.slug as string);
+const entries = (await getCollection('faq')).sort((a, b) => {
+	const ta = order.indexOf(a.id.split('/')[0]);
+	const tb = order.indexOf(b.id.split('/')[0]);
+	return ta - tb || a.id.localeCompare(b.id);
+});
+// Every question must belong to a listed theme, or it would never be shown.
+const orphans = entries.filter((e) => !order.includes(e.id.split('/')[0]));
+if (orphans.length) throw new Error(`FAQ hors thème (src/lib/faq.ts) : ${orphans.map((e) => e.id).join(', ')}`);
+
+const schema = JSON.stringify(faqPageSchema(entries, new URL('/faq/#faq', Astro.site).href, Astro.site!));
+---
+<KitamiLayout
+	title="Questions fréquentes"
+	description="Le jeu Ki-tämi, la campagne, les écrans, les compétences psychosociales, la recherche et Piki & Co : toutes les réponses."
+	breadcrumbs={[{ name: 'FAQ', href: '/faq/' }]}
+	about={[{ '@id': ids.product }, { '@id': ids.cps }]}
+>
+	<section class="section section--tinted faq-hero">
+		<div class="container">
+			<h1 class="section-heading">Questions fréquentes</h1>
+			<nav class="faq-themes-nav" aria-label="Thèmes">
+				{faqThemes.map((t) => <a href={`#${t.slug}`}>{t.title}</a>)}
+			</nav>
+		</div>
+	</section>
+
+	<div class="faq-themes">
+		{faqThemes.map((t) => <Faq group={t.slug} id={t.slug} eyebrow={t.title} schema={false} />)}
+	</div>
+
+	<script type="application/ld+json" set:html={schema} />
+
+	<section class="cta-section">
+		<h2>Prêt à entrer dans l'aventure<br />qui fait grandir ?</h2>
+		<a href="/inscription/" class="btn-primary">Rejoignez l'aventure !</a>
+	</section>
+</KitamiLayout>
+
+<style>
+	.faq-hero { padding-bottom: 2.5rem; }
+	.faq-themes-nav {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+		margin-top: 1.5rem;
+	}
+	.faq-themes-nav a {
+		display: inline-grid;
+		place-items: center;
+		min-height: 44px;
+		padding: 0 1rem;
+		border: 2px solid rgb(255 255 255 / 0.25);
+		border-radius: 999px;
+		color: var(--text);
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.faq-themes-nav a:hover { border-color: var(--yellow); color: var(--yellow); }
+
+	/* Blocs empilés : moins d'espace entre deux thèmes qu'entre deux sections ; ancre sous la barre collante. */
+	.faq-themes > :global(.faq) { padding-block: 2.5rem; scroll-margin-top: 5rem; }
+	.faq-themes > :global(.faq:first-child) { padding-top: 4.5rem; }
+	.faq-themes > :global(.faq:last-child) { padding-bottom: 4.5rem; }
+</style>

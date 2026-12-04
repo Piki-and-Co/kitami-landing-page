@@ -15,7 +15,7 @@ export const ids = {
   website: `${SITE}#website`,
   product: `${SITE}#kitami`,
   blog: `${SITE}blog/#blog`,
-  cps: `${SITE}cps/#topic`,
+  cps: `${SITE}faq/#topic-cps`,
 };
 
 /** Accepted spellings besides the canonical "Ki-tämi" (accents and hyphens get lost in URLs and typing). */
@@ -83,7 +83,7 @@ export function siteGraph({
     // Source: src/pages/piki-and-co.astro (team).
     founder: [
       { '@type': 'Person', name: 'Amandine Piguel', jobTitle: 'Présidente (CEO) & Fondatrice' },
-      { '@type': 'Person', name: 'Laurence Schmoll', jobTitle: 'Chercheuse & Fondatrice' },
+      { '@type': 'Person', name: 'Laurence Schmoll', jobTitle: 'Chercheuse (CSO) & Fondatrice' },
     ],
     // A label of recognition, not an award. Source: the maintainer, home FAQ (label Deeptech).
     hasCredential: {
@@ -105,13 +105,13 @@ export function siteGraph({
     about: { '@id': ids.product },
   };
 
-  // Source: src/pages/cps.astro and the CPS FAQ.
+  // Source: the CPS FAQ (src/content/faq/cps/), now a theme of /faq/ (the /cps/ page redirects there).
   const cps = {
     '@type': 'Thing',
     '@id': ids.cps,
     name: 'Compétences psychosociales',
     alternateName: 'CPS',
-    url: `${SITE}cps/`,
+    url: `${SITE}faq/#cps`,
     // Reference definition (source: the maintainer; also linked from the CPS FAQ).
     sameAs: 'https://www.santepubliquefrance.fr/competences-psychosociales',
   };

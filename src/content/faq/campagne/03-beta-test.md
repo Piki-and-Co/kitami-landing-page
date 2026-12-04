@@ -9,4 +9,4 @@ Piki & Co ouvre officiellement son **programme de bêta-test**. En y participant
 - Échanger directement avec l'équipe créative et pédagogique.
 - Donner leur avis pour orienter activement les fonctionnalités et les histoires des futurs chapitres.
 
-[Inscrivez-vous pour participer](/inscription/)
+**[Inscrivez-vous pour participer](/inscription/)**

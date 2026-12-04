@@ -1,6 +1,7 @@
 ---
 import KitamiLayout from '@/layouts/KitamiLayout.astro';
 import { Image } from 'astro:assets';
+import Partners from '@/components/Partners.astro';
 
 import imgLogoPiki from '@assets/logo.webp';
 import photoAmandine from '@assets/PhotoAmandine.webp';
@@ -17,37 +18,10 @@ import photoQais from '@assets/PhotoQais.webp';
 import photoEnzo from '@assets/PhotoEnzo.webp';
 
 
-import biovalley from '@assets/MembreBiovalley.webp';
-import frenchTech from '@assets/Logo_FT_Est_Blanc.webp';
-import semia from '@assets/Logo-Semia.webp';
-import deeptech from '@assets/LesDeeptech_Blanc.webp';
-import conectus from '@assets/CONECTUS-BaselineFR_HD2018_Blanc.webp';
-import france2030 from '@assets/France2030_Blanc.webp';
-import cnrs from '@assets/LOGO_CNRS_HD.webp';
-import unistra from '@assets/Unistra2_HD_FondBlanc.webp';
-import EMS from '@assets/LogoEMS.webp';
-import accro from '@assets/LogoAccro.webp';
-import tangoscan from '@assets/LogoTangoScan-2026.webp';
 
 
 
 
-// Partner logos, in the order shown. Sizes come from the files themselves.
-// "light": the logo is dark and needs a light tile on the gradient band.
-// TODO(maintainer): a light-on-dark version of the Biovalley logo would remove its tile.
-const partners = [
-	{ src: conectus, alt: "SATT Conectus d'Alsace" },
-	{ src: cnrs, alt: "Centre Nationale de la Recherche Scientifique" },
-	{ src: unistra, alt: "Université de Strasbourg" },
-	{ src: deeptech, alt: "Label Les DeepTech française" },
-	{ src: biovalley, alt: "Biovalley France", light: true },
-	{ src: semia, alt: "SEMIA Quest for Change" },
-	{ src: frenchTech, alt: "La FrenchTech Est" },
-	{ src: france2030, alt: "Financé par le programme France 2030" },
-	{ src: EMS, alt: "Eurométropole de Strasbourg" },
-	{ src: accro, alt: "Association Accro" },
-	{ src: tangoscan, alt: "Concours Tango & Scan, lauréats 2026" },
-];
 
 const team = [
 	{
@@ -61,7 +35,7 @@ const team = [
 	{
 		prenom: "Laurence",
 		nom: "Schmoll",
-		poste: "Chercheuse & Fondatrice",
+		poste: "Chercheuse (CSO) & Fondatrice",
 		description: "Spécialiste en didactique des langues et conception de jeux sérieux, elle definit la stratégie d'innovation en sciences humaines.",
 		photo: photoLaurence
 	},
@@ -204,14 +178,8 @@ const team = [
 		<div class="container">
 			<p class="section-eyebrow">Ils nous font confiance et nous accompagnent</p>
 			<h2 class="section-heading">Nos partenaires</h2>
-			<ul class="partners-grid">
-				{partners.map((partner) => (
-					<li class:list={['partner-card', { 'partner-card--light': partner.light }]}>
-						<Image src={partner.src} alt={partner.alt} width={Math.min(320, partner.src.width)}
-							loading="lazy" format="webp"/>
-					</li>
-				))}
-			</ul>
+			<!-- Même liste et même grille que la page d'accueil : src/components/Partners.astro -->
+			<Partners />
 		</div>
 	</section>
 
@@ -299,7 +267,7 @@ const team = [
 		}
 	}
 
-	/* --- Valeurs: white cards, like the cards of the CPS page --- */
+	/* --- Valeurs: white cards outlined in night, like the light cards of proposition 2 --- */
 	.values-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
@@ -309,56 +277,37 @@ const team = [
 
 	.value-item {
 		background: var(--white);
-		border: 2px solid var(--light-purple);
-		border-radius: 0.75rem;
-		padding: 2rem;
-		box-shadow: 0 10px 30px -10px rgba(18, 19, 44, 0.3);
-		color: var(--dark-purple);
+		border: 2px solid var(--night);
+		border-radius: var(--radius);
+		padding: 2rem 1.75rem;
+		color: var(--night);
 	}
 
 	.value-number {
+		display: inline-grid;
+		place-items: center;
+		width: 3rem;
+		height: 3rem;
+		margin-bottom: 1rem;
+		border-radius: 1rem;
+		background: var(--night);
+		color: var(--yellow);
 		font-family: var(--font-display);
-		font-size: 2.5rem;
+		font-size: 1.4rem;
+		font-weight: 800;
 		line-height: 1;
-		color: var(--pikico-accent);
-		margin-bottom: 0.75rem;
+		transform: rotate(-4deg);
 	}
 
 	.value-item h3 {
-		font-size: 1.1rem;
+		font-size: 1.35rem;
 		margin-bottom: 0.5rem;
 	}
 
 	.value-item p {
 		font-size: 0.95rem;
 		line-height: 1.7;
-	}
-
-	/* --- Partenaires --- */
-	.partners-grid {
-		list-style: none;
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-		gap: 2rem;
-		align-items: center;
-		justify-items: center;
-		max-width: 60rem;
-		margin: 0 auto;
-	}
-
-	.partner-card img {
-		display: block;
-		max-width: 8rem;
-		max-height: 6rem;
-		width: auto;
-		height: auto;
-	}
-
-	/* Dark logo on the gradient band: light tile behind it */
-	.partner-card--light {
-		background: var(--white);
-		border-radius: 0.5rem;
-		padding: 0.5rem 0.75rem;
+		color: var(--ink-soft);
 	}
 
 	/* --- Équipe: white cards --- */
@@ -379,15 +328,14 @@ const team = [
 
 	.team-card {
 		background: var(--white);
-		border: 2px solid var(--light-purple);
-		border-radius: 0.75rem;
+		border: 2px solid var(--night);
+		border-radius: var(--radius);
 		padding: 1.5rem;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		gap: 1rem;
 		text-align: center;
-		box-shadow: 0 10px 30px -10px rgba(18, 19, 44, 0.3);
 	}
 
 	@media (min-width: 48rem) {
@@ -404,8 +352,12 @@ const team = [
 		height: 6rem;
 		border-radius: 50%;
 		overflow: hidden;
-		border: 0.25rem solid var(--light-purple);
+		border: 0.25rem solid var(--yellow);
 	}
+
+	/* Bordures alternées jaune / rose / nuit, comme les photos de l'équipe de la proposition 2 */
+	.team-card:nth-child(3n + 2) .photo-disk { border-color: var(--pink); }
+	.team-card:nth-child(3n) .photo-disk { border-color: var(--night); }
 
 	@media (min-width: 48rem) {
 		.photo-disk {
@@ -427,9 +379,9 @@ const team = [
 
 	.team-name {
 		font-family: var(--font-display);
-		font-weight: 400;
+		font-weight: 800;
 		font-size: 1.5rem;
-		color: var(--dark-purple);
+		color: var(--night);
 		line-height: 1.1;
 	}
 

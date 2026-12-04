@@ -1,0 +1,39 @@
+# Ki-tämi
+
+> Ki-tämi est le premier jeu narratif multi-support qui renforce les compétences humaines (compétences psychosociales, CPS) des enfants de 4 à 10 ans, en les éveillant à l'anglais. Il réunit un jeu vidéo, un jeu de société, un livret pour l'adulte et une application compagnon. Il est conçu par le studio Piki & Co (Strasbourg), issu de la valorisation de recherches menées avec le CNRS et l'Université de Strasbourg.
+
+<!-- Branche de refonte, à valider : faits repris de src/data/facts.ts. -->
+
+Faits clés :
+
+- Âge : 4 à 10 ans ; un arc narratif de 12 chapitres par âge ; à chaque chapitre correspond un jeu de société (2 à 4 joueurs).
+- Durée : pour les 4-6 ans, 10 à 12 minutes de jeu vidéo, une fois par semaine ; jeux de société de 20 minutes au plus.
+- Approche : pédagogie expérientielle et immersive, l'enfant interagit oralement en anglais ; le numérique enrichit l'expérience sans remplacer l'interaction humaine.
+- Preuves : 10 ans de recherche académique française ; plus de 70 enfants ont participé au développement ; Prix de l'innovation 2026 du Pôle Universitaire d'Innovation Alsace ; label DeepTech (Bpifrance, 2025) ; financé par France 2030.
+- Disponibilité : campagne de financement participatif à venir sur MyMoojo.
+
+## Comprendre
+
+- [Questions fréquentes](https://ki-tami.com/faq/): le jeu (trois composants : jeu vidéo, guide de l'adulte, jeux de société), la campagne, les écrans, les compétences psychosociales (CPS), la méthode et la recherche, Piki & Co.
+
+## Le blog
+
+- [Piki & Co présente Ki-tämi à Ludovia](https://ki-tami.com/blog/attendingludovia23/)
+- [Qu'est ce qu'un jeu immersif ?](https://ki-tami.com/blog/immersivegame/)
+- [Les compétences psychosociales](https://ki-tami.com/blog/wheretofindaboutcps/)
+- [La santé mentale positive](https://ki-tami.com/blog/positivementalhealth/)
+- [Une utilisation 'saine' des jeux vidéo](https://ki-tami.com/blog/safeuseofvideogames/)
+- [Les bienfaits du jeu vidéo](https://ki-tami.com/blog/videogamesbenefits/)
+- [Les écrans, les jeux vidéo et les enfants](https://ki-tami.com/blog/screenusebychildren/)
+- [Grandir par les langues](https://ki-tami.com/blog/growingwithbilingualism/)
+- [Le jeu, le meilleur vecteur d'apprentissage](https://ki-tami.com/blog/learningwithgames/)
+- [Bienvenue sur le blog Ki-tämi](https://ki-tami.com/blog/bienvenue/)
+
+## Le studio
+
+- [Piki & Co](https://ki-tami.com/piki-and-co/): équipe, partenaires (CNRS, Université de Strasbourg, SATT Conectus, France 2030, French Tech Est…).
+
+## Optional
+
+- [Mentions légales](https://ki-tami.com/legal/mention)
+- [Politique de confidentialité](https://ki-tami.com/legal/privacy)

@@ -1,0 +1,25 @@
+/* Home page (LandingLayout): minimal reset. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; overflow-x: clip; }
+h1, h2, h3, h4, p, figure, blockquote, dl, dd, ol, ul { margin: 0; }
+img, svg, video, picture { display: block; max-width: 100%; height: auto; }
+input, button, textarea, select { font: inherit; }
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+.sr-only {
+	position: absolute; width: 1px; height: 1px; overflow: hidden;
+	clip-path: inset(50%); white-space: nowrap;
+}
+.skip-link {
+	position: absolute; left: 1rem; top: -4rem; z-index: 1000;
+	padding: 0.75rem 1rem; border-radius: 0.5rem;
+	background: #fff; color: #1a0b26; font: 600 1rem/1.2 system-ui, sans-serif;
+}
+.skip-link:focus { top: 1rem; }
