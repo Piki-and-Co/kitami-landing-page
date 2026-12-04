@@ -143,7 +143,7 @@ export const supportsEN = [
 	  text: "Cette version destinée aux professionnels, vous guide dans le développement des CPS de vos élèves en passant par l'éveil à l'anglais. Les albums d'histoires reprennent la narration du jeu vidéo pour un réinvestissement hors écran." },
 	{ key: 'appli', title: 'Une application compagnon', image: imgAppli,
 	  text: "Parce que tout le monde ne parle pas couramment anglais, cette application met à votre disposition tous les audio dont vous avez besoin pour les activités pédagogique, enregistrés en studio par des anglophones." },
-	{ key: 'plateau', title: 'Un jeu de plateau', image: imgJeuPlateau,
+	{ key: 'plateau', title: 'Douze jeux de plateau', image: imgJeuPlateau,
 	  text: "En reprenant les notions exposées dans le chapitre du jeu vidéo, le jeu de société prolonge l'expérience dans le réel et crée des moments de partage pour soutenir la cohésion de la classe." },
 ] as const;
 
