@@ -4,20 +4,17 @@ import { readdirSync, readFileSync } from 'node:fs';
 import tarteaucitron from './integrations/tarteaucitron.mjs';
 import pagefind from './integrations/pagefind.mjs';
 import blogImages from './integrations/blog-images.mjs';
-import propositions from './integrations/propositions.mjs';
 
 // Pages kept out of the sitemap:
 // - any page whose last path segment starts with "confirmation-" (e.g. /inscription/confirmation-email/);
 // - blog tag pages (/blog/tags/…): short lists, marked noindex;
-// - the Observatoire results sign-up (/observatoire-cps/inscription/): a form only, marked noindex;
-// - the redesign proposals (/propositions/…).
+// - the Observatoire results sign-up (/observatoire-cps/inscription/): a form only, marked noindex.
 const isExcludedFromSitemap = (page) => {
 	const { pathname } = new URL(page);
 	return (
 		/\/confirmation-[^/]*\/?$/.test(pathname) ||
 		pathname.startsWith('/blog/tags/') ||
-		pathname === '/observatoire-cps/inscription/' ||
-		pathname.startsWith('/propositions/')
+		pathname === '/observatoire-cps/inscription/'
 	);
 };
 
@@ -42,13 +39,17 @@ export default defineConfig({
 	site: 'https://ki-tami.com',
 	output: 'static',
 	compressHTML: true,
-	// Parallel builds of single proposals: OUT_DIR / CACHE_DIR keep them from sharing dist/ and the image cache.
-	outDir: process.env.OUT_DIR ?? './dist',
-	cacheDir: process.env.CACHE_DIR ?? './node_modules/.astro',
+	// Site à une page (2026-12-03) : les anciennes pages renvoient vers leur thème de /faq/.
+	// GitHub Pages ne sait pas faire de vraie 301 : Astro écrit une page de redirection immédiate
+	// (meta refresh 0 + lien canonique), que Google traite comme une redirection permanente.
+	redirects: {
+		'/cps': '/faq/#cps',
+		'/approche': '/faq/#recherche',
+		'/lejeu': '/faq/#le-jeu',
+	},
 	integrations: [
 		tarteaucitron(),
 		blogImages(),
-		propositions(),
 		sitemap({
 			filter: (page) => !isExcludedFromSitemap(page),
 			serialize: (item) => {

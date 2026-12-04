@@ -201,7 +201,7 @@ const participants = [
 		}
 	}
 
-	/* Cards: white, like the studio values and the CPS page cards */
+	/* Cards: dark on the gradient bands, white outlined in night on the light ones (proposition 2) */
 	.card-grid {
 		list-style: none;
 		display: grid;
@@ -212,11 +212,16 @@ const participants = [
 
 	.obs-card {
 		background: var(--white);
-		border: 2px solid var(--light-purple);
-		border-radius: 0.75rem;
-		padding: 2rem;
-		box-shadow: 0 10px 30px -10px rgba(18, 19, 44, 0.3);
-		color: var(--dark-purple);
+		border: 2px solid var(--night);
+		border-radius: var(--radius);
+		padding: 2rem 1.75rem;
+		color: var(--ink-soft);
+	}
+
+	.section--tinted .obs-card {
+		background: var(--surface);
+		border: 1px solid rgb(255 255 255 / 0.1);
+		color: var(--muted);
 	}
 
 	.obs-icon {
@@ -227,10 +232,12 @@ const participants = [
 	}
 
 	.obs-card h3 {
-		font-size: 1.1rem;
+		font-size: 1.35rem;
 		margin-bottom: 0.5rem;
-		color: var(--pikico-accent);
+		color: var(--night);
 	}
+
+	.section--tinted .obs-card h3 { color: var(--text); }
 
 	.obs-card p {
 		font-size: 0.95rem;
@@ -250,8 +257,8 @@ const participants = [
 		max-width: 640px;
 		height: 1000px;
 		margin: 0 auto;
-		border: 0;
-		border-radius: 0.75rem;
+		border: 2px solid var(--night);
+		border-radius: var(--radius);
 		background: var(--white);
 	}
 

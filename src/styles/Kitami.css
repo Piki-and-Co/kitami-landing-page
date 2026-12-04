@@ -1,7 +1,9 @@
 /* ================================
-	Ki-tami — Design System
-	Zone "produit" : ton vibrant
-	(conserve l'identité actuelle)
+	Ki-tämi — Design System
+	Aligné sur la page d'accueil, ex-proposition 2 de refonte (src/components/landing/Landing.astro, 2026-12-01) :
+	fond nuit, bandeaux crème, accents rose et jaune, titres Baloo 2, étiquettes Caveat Brush,
+	boutons pilules à ombre portée.
+	Les anciens noms de variables sont gardés (les pages les utilisent) et pointent vers la palette P2.
 ================================ */
 
 @font-face {
@@ -10,28 +12,73 @@
 	   url('/assets/fonts/caveatbrush-regular.woff') format('woff');
 	font-weight: normal;
 	font-style: normal;
+	font-display: swap;
+}
+/* Replis calés sur les métriques réelles (repris de la proposition 2) : le swap de police ne reflue pas. */
+@font-face {
+	font-family: 'Baloo 2 Fallback';
+	src: local('Arial'), local('ArialMT');
+	size-adjust: 96.74%;
+	ascent-override: 111.44%;
+	descent-override: 54.17%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Montserrat Fallback';
+	src: local('Arial'), local('ArialMT');
+	size-adjust: 110.56%;
+	ascent-override: 87.56%;
+	descent-override: 22.7%;
+	line-gap-override: 0%;
 }
 
+/* Contrastes mesurés (WCAG), repris de la proposition 2 :
+   --text / --night 17.46:1 · --muted / --night 11.55:1 · --night / --pink 6.52:1 · --night / --yellow 13.03:1
+   --night / --cream 17.23:1 · --plum / --cream 8.17:1 · --ink-soft / --cream 9.48:1 */
 :root {
-	--kitami-bg-start:    rgb(24, 15, 50);
-	--kitami-bg-end:      rgb(105, 29, 110);
+	/* Palette de la proposition 2 */
+	--night:      #1c0829;
+	--night-deep: #12051c;
+	--surface:    #2c0f42;
+	--surface-2:  #3a1556;
+	--text:       #fbf4ff;
+	--muted:      #d8c3e8;
+	--pink:       #ff5aa8;
+	--pink-ink:   #ff7ac0;
+	--yellow:     #ffd23f;
+	--cream:      #fff4dc;
+	--plum:       #6b2a8f;
+	--ink-soft:   #4a3a55;
+	--radius:     1.5rem;
+	--hero-gradient:
+		radial-gradient(circle at 85% 20%, rgb(255 90 168 / 0.35), transparent 45%),
+		radial-gradient(circle at 10% 90%, rgb(255 210 63 / 0.18), transparent 40%),
+		linear-gradient(180deg, #2a0d3f, var(--night));
+
+	/* Anciens noms, remappés */
+	--kitami-bg-start:    #2a0d3f;
+	--kitami-bg-end:      var(--night);
 	--white:              #ffffff;
-	--dark-yellow:        #ffc23b;
-	--light-yellow:       #ffe67d;
+	--dark-yellow:        var(--yellow);
+	--light-yellow:       #ffe07a;
 	--shadow-yellow:      #f9b233;
 	--star-turquoise:     #5BFFBA;
-	--star-pink:          #FF88FE;
-	--hair-blue:          #92C5FC;
-	--dark-purple:        #4b5563;
-	--light-purple:       #E9E5F6;
-	--deep-blue:		  #152CCE;
-	--pikico-accent:      #6B46A0;   /* violet médium */
+	--star-pink:          var(--pink-ink);
+	--hair-blue:          var(--yellow);
+	--dark-purple:        var(--ink-soft);
+	--light-purple:       var(--cream);
+	--deep-blue:          var(--plum);
+	--pikico-accent:      var(--plum);
 
-	--font-display:       'Caveat Brush', cursive;
-	--font-body:          'Montserrat', sans-serif;
+	--font-display:       'Baloo 2 Variable', 'Baloo 2 Fallback', sans-serif;
+	--font-body:          'Montserrat Variable', 'Montserrat Fallback', sans-serif;
+	--font-hand:          'Caveat Brush', cursive;
 
 	--max-width:          75rem;
-	--section-gap: 5rem;
+	--section-gap: 4.5rem;
+
+	/* Couleur des liens : jaune sur fond sombre, prune sur fond clair (voir « Fonds clairs » plus bas). */
+	--link: var(--yellow);
 }
 
 *, *::before, *::after {
@@ -40,38 +87,58 @@
 	padding: 0;
 }
 
-html { 
-	scroll-behavior: smooth; 
+html {
+	scroll-behavior: smooth;
 }
 
 body {
 	font-family: var(--font-body);
 	line-height: 1.6;
-	background-attachment: fixed;
 	min-height: 100vh;
-	color: var(--dark-purple);
+	background: var(--night);
+	color: var(--text);
 }
 
-h1, h2, h3 { 
-	line-height: 1.2; 
+h1, h2, h3 {
+	font-family: var(--font-display);
+	font-weight: 800;
+	line-height: 1.05;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
 }
-h1 { 
-	font-family: var(--font-display); 
-	font-size: clamp(2.5rem, 6vw, 3.5rem); 
-	font-weight: 400; 
-}
-h2 { 
-	font-family: var(--font-display); 
-	font-size: clamp(2rem, 5vw, 2.75rem); 
-	font-weight: 400; 
+h1 { font-size: clamp(2.4rem, 7vw, 3.9rem); }
+h2 { font-size: clamp(2.1rem, 6vw, 3.25rem); }
+h3 { line-height: 1.15; }
+
+a {
+	color: var(--link);
+	text-underline-offset: 0.2em;
 }
 
-a { 
-	color: var(--hair-blue); 
+a:focus-visible, summary:focus-visible, button:focus-visible {
+	outline: 3px solid var(--yellow);
+	outline-offset: 3px;
+	border-radius: 0.4rem;
 }
 
-strong { 
-	color: var(--star-pink); 
+strong {
+	color: var(--pink-ink);
+}
+
+/* ---------- Fonds clairs : texte nuit, liens et mises en valeur prune ---------- */
+.section:not(.section--tinted),
+.mentions,
+.faq,
+.blog-body {
+	--link: var(--plum);
+	background: var(--cream);
+	color: var(--night);
+}
+.section:not(.section--tinted) strong,
+.mentions strong,
+.faq strong,
+.blog-body strong {
+	color: var(--plum);
 }
 
 .container {
@@ -79,40 +146,43 @@ strong {
 	margin: 0 auto;
 	padding: 0 5%;
 	text-align: center;
-	/*align-items: center;*/
 }
 
 .highlight {
-	color: var(--dark-yellow);
+	color: var(--yellow);
 }
+.section:not(.section--tinted) .highlight { color: var(--plum); }
 
-/* Content sections, shared by the inner pages (Les CPS, Innovation, Le jeu, Le studio).
-   Identical to the copies still scoped in cps/approche/lejeu.astro. */
+/* Content sections, shared by the inner pages (Les CPS, Innovation, Le jeu, Le studio, Observatoire). */
 .section {
 	padding: var(--section-gap) 0;
-	background: var(--light-purple);
 }
 
 .section--tinted {
-	background: linear-gradient(to bottom, var(--kitami-bg-start), var(--kitami-bg-end));
-	color: var(--white);
+	position: relative;
+	background: var(--hero-gradient);
+	color: var(--text);
 }
 
-/* Font and line height are explicit so the label looks the same as an h1 (on /approche) */
+/* Étiquette manuscrite au-dessus des titres (le « kicker » de la proposition 2). */
 .section-eyebrow {
-	font-family: var(--font-body);
-	line-height: 1.6;
-	font-size: 0.8rem;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.1em;
-	margin-bottom: 0.75rem;
+	display: inline-block;
+	margin-bottom: 0.5rem;
+	font-family: var(--font-hand);
+	font-size: 1.5rem;
+	font-weight: 400;
+	line-height: 1.1;
+	letter-spacing: 0;
+	text-transform: none;
+	color: var(--yellow);
+	transform: rotate(-2deg);
 }
+.section:not(.section--tinted) .section-eyebrow { color: var(--plum); }
 
 .section-heading {
 	font-family: var(--font-display);
-	font-size: clamp(1.8rem, 4vw, 2.5rem);
-	font-weight: 400;
+	font-size: clamp(2.1rem, 6vw, 3.25rem);
+	font-weight: 800;
 	margin-bottom: 2rem;
 }
 
@@ -120,10 +190,11 @@ strong {
 	text-align: center;
 	max-width: 44rem;
 	margin: 0 auto 3rem;
-	font-size: 1.05rem;
-	line-height: 1.8;
-	opacity: 0.9;
+	font-size: 1.08rem;
+	line-height: 1.75;
+	color: var(--muted);
 }
+.section:not(.section--tinted) .section-lead { color: var(--ink-soft); }
 
 /* Read by search engines and screen readers, not shown on screen */
 .visually-hidden {
@@ -140,68 +211,105 @@ strong {
 
 /*mentions legales & co*/
 .mentions {
-	max-width: var(--max-width);
+	max-width: none;
 	margin: 0 auto;
 	padding: var(--section-gap) 5%;
 }
+.mentions h1 { margin-bottom: 1.5rem; }
+.mentions h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); }
 
 .men-section {
-	padding: var(--section-gap) 0;
+	padding: var(--section-gap) 5%;
 }
 
+/* Bandeau d'appel final : le « CTA final » rose de la proposition 2. */
 .cta-section {
-	padding: 5rem 5%;
+	padding: 4.5rem 5%;
 	text-align: center;
-	background: #0f172a;
+	background: radial-gradient(circle at 20% 50%, rgb(255 210 63 / 0.25), transparent 50%), var(--pink);
+	color: var(--night);
 }
 
 .cta-section h2 {
 	font-family: var(--font-display);
-	font-size: clamp(1.8rem, 4vw, 2.5rem);
+	font-size: clamp(2.1rem, 6vw, 3.25rem);
 	margin-bottom: 2rem;
-	color: #94a3b8;
+	color: var(--night);
 }
+.cta-section .btn-primary { box-shadow: 0 5px 0 var(--night); }
 
-/* Boutons Kitami */
+/* Boutons Kitami : pilule à ombre portée (proposition 2, .btn--yellow) */
 .btn-primary {
-	background: var(--dark-yellow);
-	color: black;
-	padding: 0.3rem 1rem;
-	border-radius: 0.5rem;
-	font-family: var(--font-display);
-	font-size: 1.5rem;
-	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 3rem;
+	padding: 0.7rem 1.6rem;
 	border: none;
-	cursor: pointer;
-	transition: all 0.3s;
-	display: inline-block;
+	border-radius: 999px;
+	background: var(--yellow);
+	color: var(--night);
+	font-family: var(--font-display);
+	font-size: 1.2rem;
+	font-weight: 800;
+	line-height: 1.1;
 	text-decoration: none;
+	cursor: pointer;
+	box-shadow: 0 5px 0 rgb(0 0 0 / 0.35);
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-primary:hover {
-	background: var(--light-yellow);
 	transform: translateY(-2px);
-	box-shadow: 0 10px 25px rgba(249, 178, 51, 0.3);
+	box-shadow: 0 7px 0 rgb(0 0 0 / 0.35);
 }
+.btn-primary:active {
+	transform: translateY(3px);
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+}
+.cta-section .btn-primary:hover { box-shadow: 0 7px 0 var(--night); }
+.cta-section .btn-primary:active { box-shadow: 0 2px 0 var(--night); }
 
-/* Nav Kitami */
+/* Nav Kitami : barre collante sombre et translucide (proposition 2) */
 .nav {
-	background: var(--light-purple);
-	padding: 0 2%;
+	position: sticky;
+	top: 0;
+	z-index: 100;
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	height: 4rem;
-	font-family: var(--font-display);
-	position: sticky;
-	top: 0;
-    z-index: 100;
+	padding: 0 max(1rem, (100% - 72rem) / 2);
+	background: rgb(28 8 41 / 0.88);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	border-bottom: 1px solid rgb(255 255 255 / 0.08);
+	font-family: var(--font-body);
+}
+
+/* Logo Piki & Co (gris foncé sur transparent) : posé sur une tuile crème pour rester lisible sur la barre sombre. */
+.nav .logo {
+	display: grid;
+	place-items: center;
+	padding: 0.2rem 0.6rem;
+	border-radius: 0.8rem;
+	background: var(--cream);
+}
+.nav .logo img {
+	display: block;
+	width: auto;
+	height: 2.5rem;
 }
 
 .menu-toggle {
 	display: flex;
 	flex-direction: column;
+	justify-content: center;
 	gap: 6px;
+	min-width: 44px;
+	min-height: 44px;
+	align-items: center;
 	background: none;
 	border: none;
 	cursor: pointer;
@@ -209,9 +317,9 @@ strong {
 }
 
 .menu-toggle .bar {
-	width: 30px;
+	width: 28px;
 	height: 3px;
-	background-color: var(--dark-purple);
+	background-color: var(--text);
 	border-radius: 2px;
 	transition: all 0.3s ease;
 }
@@ -233,9 +341,10 @@ strong {
 	top: 4rem; /* Se cale pile sous la navbar de 4rem */
 	left: 0;
 	width: 100%;
-	background: var(--light-purple);
-	padding: 2rem 0;
-	box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+	background: var(--night);
+	border-bottom: 1px solid rgb(255 255 255 / 0.08);
+	padding: 1.5rem 0;
+	box-shadow: 0 20px 30px -10px rgb(0 0 0 / 0.5);
 
 	display: none;
 }
@@ -247,19 +356,25 @@ strong {
 .nav-links {
 	display: flex;
 	flex-direction: column;
-	gap: 2rem;
+	gap: 0.5rem;
 	list-style: none;
 	align-items: center;
 }
 
 .nav-links a {
-	color: var(--dark-purple);
-	font-weight: 500;
-	font-size: 1.5rem;
+	display: inline-grid;
+	place-items: center;
+	min-height: 44px;
+	padding: 0 1rem;
+	border-radius: 999px;
+	color: var(--muted);
+	font-weight: 600;
+	font-size: 1.1rem;
 	text-decoration: none;
 }
 .nav-links a:hover {
-	color: var(--hair-blue); 
+	color: var(--text);
+	background: rgb(255 255 255 / 0.08);
 }
 
 @media (min-width: 48rem) {
@@ -272,13 +387,20 @@ strong {
 		display: block !important; /* Force l'affichage permanent sur PC */
 		width: auto;
 		padding: 0;
+		border: 0;
+		background: none;
 		box-shadow: none;
 		margin-left: auto;
 	}
 
 	.nav-links {
 		flex-direction: row; /* Repasse à l'horizontale */
-		gap: 2rem;
+		gap: 0.25rem;
+	}
+
+	.nav-links a {
+		padding: 0 0.8rem;
+		font-size: 0.92rem;
 	}
 }
 
@@ -294,6 +416,7 @@ strong {
 .prose h3 {
 	margin-top: 2rem;
 	margin-bottom: 0.75rem;
+	font-size: 1.35rem;
 }
 .prose p  {
 	margin-bottom: 1.25rem;
@@ -306,27 +429,40 @@ strong {
 	height: auto;
     display: block;
 	margin: 2rem auto;
-	border-radius: 0.5rem;
+	border-radius: 1rem;
 }
 
-/* Footer Kitami */
+/* Footer Kitami (proposition 2) */
 .footer {
-	background: #0f172a;
-	color: #94a3b8;
-	padding: 3rem 5%;
+	display: grid;
+	justify-items: center;
+	gap: 1.25rem;
+	background: var(--night-deep);
+	color: var(--muted);
+	padding: 3rem 5% 2.5rem;
 	text-align: center;
-	font-size: 0.875rem;
+	font-size: 0.9rem;
+}
+.footer a {
+	color: var(--text);
 }
 
 /* Icônes réseaux : pas de soulignement sous l'espace qui suit chaque image */
+.footer-socials {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.5rem;
+}
 .footer-socials a {
 	display: inline-flex;
 	text-decoration: none;
+	border-radius: 999px;
+	transition: transform 0.15s ease;
 }
+.footer-socials a:hover { transform: translateY(-2px); }
 
-/* Responsive */
-@media (max-width: 48rem) {
-	body {
-		background-attachment: scroll; /* Le fond défile normalement */
-	}
+@media (prefers-reduced-motion: reduce) {
+	html { scroll-behavior: auto; }
+	*, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

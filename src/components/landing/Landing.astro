@@ -1,0 +1,724 @@
+---
+/**
+ * PAGE D'ACCUEIL (site à une page, ex-proposition 2.)
+ * Rendue par src/pages/index.astro (LandingLayout : <head> du site, balises, données structurées).
+ * La FAQ vient de src/content/faq/ (questions marquées `landing`), comme /faq/.
+ *
+ * Typo : Baloo 2 (affichage — ronde et épaisse, cousine des lettres bulles du logo), Montserrat (texte,
+ * police de la marque), Caveat Brush (autocollants, annotations).
+ */
+import '@fontsource-variable/baloo-2';
+import '@fontsource-variable/montserrat';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+
+import VideoDialog from './VideoDialog.astro';
+import Faq from '@/components/Faq.astro';
+import Partners from '@/components/Partners.astro';
+import {
+brand, links, stats, supports, supportsEN, gameFacts, reasons, pillars, cpsImpact, testimonials,
+	videos, art, team,
+} from '@/data/facts';
+import { posterUrl } from '@/lib/media';
+
+const posters = await Promise.all(videos.map((_, i) => posterUrl(i)));
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 3);
+
+const year = new Date().getFullYear();
+
+// Les deux offres de la boîte (bascule de la section « Un jeu, quatre supports ludiques ») : textes repris tels quels
+// des deux blocs « Pour une expérience en famille / en classe » qu'elles remplacent ; `period` reprend
+// leur autocollant « Chaque mois / Chaque année, vous recevez : », retiré de la boîte (2026-12-03).
+const offers = [
+	{ key: 'famille', label: 'en famille', period: 'chaque mois', supports },
+	{ key: 'classe', label: 'en classe', period: 'chaque année', supports: supportsEN },
+] as const;
+---
+
+<!-- Barre du haut, collante : le bouton d'inscription reste à portée de pouce. -->
+<header class="top">
+	<a href="/" class="top-logo" aria-label="Ki-tämi, accueil">
+		<Image src={brand.logo} alt="" width={120} densities={[1, 2]} loading="eager" />
+	</a>
+	<nav class="top-nav" aria-label="Sections">
+		<a href="#soutenir">L'univers</a>
+		<a href="#preuves">Pourquoi Ki-tämi ?</a>
+		<a href="#equipe">L'équipe</a>
+		<a href="#faq">FAQ</a>
+	</nav>
+	<a href={links.crowdfunding} class="btn btn--pink btn--sm" target="_blank" rel="noopener noreferrer">Être prévenu·e<span class="sr-only"> (MyMoojo, nouvel onglet)</span></a>
+</header>
+
+<main id="contenu">
+
+	<!-- ============ HERO ============ -->
+	<section class="hero" aria-labelledby="hero-title">
+		<div class="hero-copy">
+			<p class="sticker sticker--yellow">Bientôt sur MyMoojo.com</p>
+			<h1 id="hero-title">
+				Ki-tämi, le jeu qui fait grandir les <span class="hl">compétences humaines</span> des <span class="nowrap">4‑10 ans…</span> <span class="hl hl--yellow nowrap">en anglais</span>
+			</h1>
+			<p class="hero-promise">{brand.tagline}.</p>
+			<div class="hero-cta">
+				<a href={links.crowdfunding} class="btn btn--pink btn--lg" target="_blank" rel="noopener noreferrer">Être prévenu·e du lancement<span class="sr-only"> (MyMoojo, nouvel onglet)</span></a>
+			</div>
+		</div>
+
+		<figure class="phone">
+			<a
+				href={videos[0].src}
+				class="phone-screen"
+				data-video-trigger
+				data-video-label={videos[0].label}
+				data-video-poster={posters[0]}
+				data-video-width={videos[0].width}
+				data-video-height={videos[0].height}
+			>
+				<Image src={videos[0].poster} alt="Une enfant joue à Ki-tämi sur une tablette, assise sur les genoux de sa maman"
+					widths={[320, 480, 640, 960]} sizes="(min-width: 60rem) 24rem, (min-width: 40rem) 20rem, 78vw"
+					loading="eager" fetchpriority="high" />
+				<span class="play" aria-hidden="true">
+					<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+				</span>
+				<span class="phone-label">{videos[0].label}</span>
+			</a>
+			<figcaption class="sticker sticker--note">Un moment de partage parent-enfant !</figcaption>
+		</figure>
+
+		<ul class="hero-stats" aria-label="Ki-tämi en bref">
+			{stats.map((s) => (
+				<li><strong>{s.value}</strong><span>{s.label}</span></li>
+			))}
+		</ul>
+	</section>
+
+	<!-- ============ CE QUE VOUS ALLEZ SOUTENIR ============ -->
+	<section id="soutenir" class="box-section" aria-labelledby="soutenir-title">
+		<div class="wrap">
+			<h2 id="soutenir-title" class="h2">Un jeu, quatre supports ludiques</h2>
+			<p class="lead">{brand.gamePitch}</p>
+
+			<!-- Une seule boîte, deux offres : bascule famille / classe en CSS pur (:has), sans JS. -->
+			<div class="offer-head">
+				<p class="kicker" aria-hidden="true">Pour une expérience :</p>
+				<fieldset class="offer-toggle">
+					<legend class="sr-only">Pour une expérience</legend>
+					{offers.map((o, i) => (
+						<label>
+							<input type="radio" name="offer" value={o.key} checked={i === 0} />
+							<span>{o.label}<small>{o.period}</small></span>
+						</label>
+					))}
+				</fieldset>
+			</div>
+			<div class="box">
+				<div class="box-lid">
+					<Image src={art.hero} alt="Ki-tämi, Doudou et Tom s'élancent dans un ciel étoilé" widths={[480, 800, 1200, 1600]}
+						sizes="(min-width: 72rem) 68rem, 92vw" />
+				</div>
+				{offers.map((o) => (
+					<ul class:list={['box-grid', `offer--${o.key}`]} aria-label={`Les supports ${o.label}`}>
+						{o.supports.map((s, i) => (
+							<li class="compartment">
+								<Image src={s.image} alt={s.title} widths={[320, 560, 800]} sizes="(min-width: 60rem) 32rem, 92vw" />
+								<div>
+									<h3><span class="num" aria-hidden="true">{i + 1}</span>{s.title}</h3>
+									<p>{s.text}</p>
+								</div>
+							</li>
+						))}
+					</ul>
+				))}
+				<ul class="box-facts offer--famille" aria-label="Le jeu en chiffres">
+					<li><strong>{gameFacts.chaptersPerArc} chapitres</strong> par âge, de 4 à 10 ans</li>
+					<li><strong>2 à 4</strong> joueurs par jeu de société</li>
+					<li><strong>10-12 min</strong> de jeu vidéo par semaine (4-6 ans)</li>
+				</ul>
+				<ul class="box-facts offer--classe" aria-label="Le jeu en chiffres">
+					<li><strong>{gameFacts.chaptersPerArcEN} chapitres</strong> par année scolaire, de la moyenne section au CM2</li>
+					<li><strong>2 à 4</strong> joueurs par jeu de société</li>
+					<li><strong>10-12 min</strong> de jeu vidéo par semaine, en classe ou petit groupe</li>
+				</ul>
+			</div>
+		</div>
+	</section>
+
+	<!-- ============ POURQUOI MAINTENANT ============ -->
+	<section class="why" aria-labelledby="why-title">
+		<div class="wrap">
+			<p class="kicker kicker--dark">Pourquoi cette tranche d'âge ?</p>
+			<h2 id="why-title" class="h2">Entre 4 et 10 ans, tout se joue</h2>
+			<ol class="why-list">
+				{reasons.map((r, i) => (
+					<li><span class="why-num" aria-hidden="true">{i + 1}</span><p>{r}</p></li>
+				))}
+			</ol>
+			<blockquote class="impact">
+				<p>{cpsImpact.text}</p>
+				<footer>
+					{cpsImpact.sources.map((s, i) => (<>{i > 0 && ' ; '}<a href={s.href} rel="noopener" target="_blank">{s.label}</a></>))}
+				</footer>
+			</blockquote>
+			<p class="cause"><span class="sticker sticker--pink">Grande Cause Nationale 2025-2026</span> {cpsImpact.nationalCause}</p>
+			<p class="more-links"><a href={links.cps}>Comprendre les compétences psychosociales →</a></p>
+		</div>
+	</section>
+
+	<!-- ============ LA MÉTHODE ============ -->
+	<section class="method" aria-labelledby="method-title">
+		<div class="wrap">
+			<p class="kicker">La méthode</p>
+			<h2 id="method-title" class="h2">Les trois piliers de Ki-tämi</h2>
+			<p class="lead">{brand.approachPitch}</p>
+			<ol class="pillars">
+				{pillars.map((p) => (
+					<li class="pillar">
+						<Image src={p.sketch} alt="" widths={[200, 400]} sizes="10rem" class="pillar-sketch" />
+						<h3><span class="num" aria-hidden="true">{p.n}</span>{p.title}</h3>
+						<p>{p.text}</p>
+						{p.sources.length > 0 && (
+							<p class="cite">Sources : {p.sources.map((s, i) => (<>{i > 0 && ' ; '}<a href={s.href} rel="noopener" target="_blank">{s.label}</a></>))}</p>
+						)}
+					</li>
+				))}
+			</ol>
+			<p class="more-links"><a href={links.approche}>Notre approche en détail →</a></p>
+		</div>
+	</section>
+
+	<!-- ============ MUR DES PREUVES ============ -->
+	<section id="preuves" class="proof" aria-labelledby="proof-title">
+		<div class="wrap">
+			<p class="kicker">Pourquoi Ki-tämi ?</p>
+			<h2 id="proof-title" class="h2">Une technologie humaine primée et reconnue</h2>
+			<div class="proof-grid">
+				<ul class="proof-stats">
+					{stats.map((s) => (
+						<li><strong>{s.value}</strong><span>{s.label}</span></li>
+					))}
+				</ul>
+				<figure class="prize">
+					<a
+						href={videos[1].src}
+						class="prize-video"
+						data-video-trigger
+						data-video-label={videos[1].label}
+						data-video-poster={posters[1]}
+						data-video-width={videos[1].width}
+						data-video-height={videos[1].height}
+					>
+						<Image src={videos[1].poster} alt="Laurence Schmoll, chercheuse et fondatrice, tient le trophée du Prix de l'innovation 2026"
+							widths={[320, 560, 800]} sizes="(min-width: 60rem) 26rem, 92vw" />
+						<span class="play" aria-hidden="true">
+							<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+						</span>
+					</a>
+					<figcaption><strong>{videos[1].label}</strong> — {stats[2].label}</figcaption>
+				</figure>
+			</div>
+			<h3 class="h3 partners-title">Ils nous soutiennent et nous accompagnent</h3>
+			<Partners />
+		</div>
+	</section>
+
+	<!-- ============ TÉMOIGNAGES (ex-bandeau Écoles + investisseurs, renommé et vidé le 2026-12-03 à la demande du mainteneur) ============ -->
+	<section id="temoignages" class="testimonials" aria-labelledby="testimonials-title">
+		<div class="wrap">
+			<h2 id="testimonials-title" class="h2">Témoignages</h2>
+			<div class="testimonials-grid">
+				{testimonials.map((t, i) => (
+					<figure class:list={['testimonial', i % 2 === 0 ? 'testimonial--yellow' : 'testimonial--plum']}>
+						<blockquote><p>{t.quote}</p></blockquote>
+						<figcaption><strong>{t.name}</strong>, {t.role}</figcaption>
+					</figure>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<!-- ============ L'ÉQUIPE ============ -->
+	<section id="equipe" class="team" aria-labelledby="team-title">
+		<div class="wrap">
+			<p class="kicker">L'équipe Ki-tämi</p>
+			<h2 id="team-title" class="h2">Douze passionné·e·s, un seul objectif</h2>
+			<p class="lead">{brand.studioPitch}</p>
+			<ul class="team-grid" style={`--half: ${Math.ceil(team.length / 2)}`}>
+				{team.map((m) => (
+					<li>
+						<Image src={m.photo} alt="" width={160} height={160} densities={[1, 2]} class="team-photo" />
+						<p class="team-name">{m.name}</p>
+						<p class="team-role">{m.role}</p>
+					</li>
+				))}
+			</ul>
+			<p class="more-links"><a href={links.studio}>Découvrir le studio Piki & Co →</a></p>
+		</div>
+	</section>
+
+	<!-- ============ FAQ : questions marquées `landing` dans src/content/faq/ (même source que /faq/) ============ -->
+	<Faq landing id="faq">
+		<p class="faq-more"><a href={links.faq}>Toutes les questions →</a></p>
+	</Faq>
+
+	<!-- ============ JOURNAL ============ -->
+	<section class="journal" aria-labelledby="journal-title">
+		<div class="wrap">
+			<p class="kicker">Le blog</p>
+			<h2 id="journal-title" class="h2">Pour aller plus loin</h2>
+			<ul class="posts">
+				{posts.map((p) => (
+					<li>
+						<a href={`/blog/${p.id}/`}>
+							{p.data.tags[0] && <span class="post-tag">{p.data.tags[0]}</span>}
+							<h3>{p.data.title}</h3>
+							<span class="post-more" aria-hidden="true">Lire →</span>
+						</a>
+					</li>
+				))}
+			</ul>
+			<p class="more-links"><a href={links.blog}>Tous les articles →</a></p>
+		</div>
+	</section>
+
+	<!-- ============ CTA FINAL ============ -->
+	<section class="final" aria-labelledby="final-title">
+		<div class="wrap final-inner">
+			<Image src={art.doudou} alt="Doudou, le compagnon de Ki-tämi" widths={[240, 480]} sizes="12rem" class="final-doudou" />
+			<div>
+				<h2 id="final-title" class="h2">{brand.ctaTitle}</h2>
+				<p class="final-sub">Inscrivez-vous : vous serez parmi les premiers à accéder à la campagne Ki-tämi sur MyMoojo.com.</p>
+				<a href={links.newsletter} class="btn btn--yellow btn--lg">{brand.ctaLabel}</a>
+			</div>
+		</div>
+	</section>
+</main>
+
+<footer class="foot">
+	<div class="wrap foot-inner">
+		<a href="/" class="foot-logo" aria-label="Ki-tämi, accueil">
+			<Image src={brand.logo} alt="" width={150} densities={[1, 2]} />
+		</a>
+		<nav aria-label="Pages du site" class="foot-nav">
+			<a href={links.faq}>FAQ</a>
+			<a href={links.studio}>Le studio</a>
+			<a href={links.blog}>Le journal</a>
+		</nav>
+		<nav aria-label="Réseaux sociaux" class="foot-socials">
+			{links.socials.map((s) => <a href={s.href} rel="noopener" target="_blank">{s.name}</a>)}
+		</nav>
+		<p class="foot-legal">
+			© {year} Piki&nbsp;&amp;&nbsp;Co ·
+			<a href={links.legal.mentions}>Mentions légales</a> ·
+			<a href={links.legal.privacy}>Confidentialité</a> ·
+			<a href={links.legal.cookies}>Cookies</a>
+		</p>
+	</div>
+</footer>
+
+<VideoDialog />
+
+<style>
+	@font-face {
+		font-family: 'Caveat Brush';
+		src: url('/assets/fonts/caveatbrush-regular.woff2') format('woff2');
+		font-display: swap;
+	}
+	/* Repli calé sur les métriques réelles (capsize, @capsizecss/unpack sur les woff2 latin, Arial upm 2048 /
+	   xWidthAvg 904) : le texte rendu en Arial occupe la même place que Baloo 2 / Montserrat, le swap ne reflue pas. */
+	@font-face {
+		font-family: 'Baloo 2 Fallback';
+		src: local('Arial'), local('ArialMT');
+		size-adjust: 96.74%;
+		ascent-override: 111.44%;
+		descent-override: 54.17%;
+		line-gap-override: 0%;
+	}
+	@font-face {
+		font-family: 'Montserrat Fallback';
+		src: local('Arial'), local('ArialMT');
+		size-adjust: 110.56%;
+		ascent-override: 87.56%;
+		descent-override: 22.7%;
+		line-gap-override: 0%;
+	}
+
+	/* ---------- Tokens (contrastes mesurés, WCAG) ----------
+	   --text #fbf4ff / --night #1c0829 : 17.46:1 · --muted #d8c3e8 / --night : 11.55:1 · --muted / --surface : 10.28:1
+	   --night / --pink #ff5aa8 : 6.52:1 · --night / --yellow #ffd23f : 13.03:1 · --pink-ink #ff7ac0 / --night : 7.88:1
+	   --night / --cream #fff4dc : 17.23:1 · --plum #6b2a8f / --cream : 8.17:1 · --ink-soft #4a3a55 / --cream : 9.48:1 */
+	:global(body) {
+		--night: #1c0829;
+		--surface: #2c0f42;
+		--surface-2: #3a1556;
+		--text: #fbf4ff;
+		--muted: #d8c3e8;
+		--pink: #ff5aa8;
+		--pink-ink: #ff7ac0;
+		--yellow: #ffd23f;
+		--cream: #fff4dc;
+		--plum: #6b2a8f;
+		--ink-soft: #4a3a55;
+		--radius: 1.5rem;
+		--display: 'Baloo 2 Variable', 'Baloo 2 Fallback', sans-serif;
+		--body: 'Montserrat Variable', 'Montserrat Fallback', sans-serif;
+		--hand: 'Caveat Brush', cursive;
+
+		--vd-border: 4px solid #fbf4ff;
+		--vd-radius: 1.75rem;
+		--vd-backdrop: rgb(28 8 41 / 0.9);
+		--vd-focus: #ffd23f;
+
+		margin: 0;
+		background: var(--night);
+		color: var(--text);
+		font-family: var(--body);
+		font-size: 1rem;
+		line-height: 1.6;
+	}
+	:global(a:focus-visible), :global(summary:focus-visible) {
+		outline: 3px solid var(--yellow);
+		outline-offset: 3px;
+		border-radius: 0.4rem;
+	}
+
+	/* Ancres : le titre ne passe pas sous la barre collante. */
+	section[id] { scroll-margin-top: 4.5rem; }
+	.wrap { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+	.wrap--narrow { width: min(100% - 2rem, 48rem); }
+
+	/* ---------- Type ---------- */
+	h1, .h2, .h3, h3 { font-family: var(--display); font-weight: 800; line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance; }
+	.h2 { font-size: clamp(2.1rem, 6.5vw, 3.75rem); margin-top: 0.25rem; }
+	.h3 { font-size: clamp(1.5rem, 3.5vw, 2rem); }
+	h3 { font-size: 1.35rem; line-height: 1.15; }
+	.kicker {
+		display: inline-block; font-family: var(--hand); font-size: 1.5rem; line-height: 1.1;
+		color: var(--yellow); transform: rotate(-2deg);
+	}
+	.kicker--dark { color: var(--plum); }
+	.lead { margin-top: 1rem; max-width: 46rem; font-size: 1.08rem; color: var(--muted); }
+	.more-links { margin-top: 1.75rem; font-weight: 700; }
+	.more-links a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+	.num {
+		display: inline-grid; place-items: center; width: 2rem; height: 2rem; margin-right: 0.55rem;
+		border-radius: 999px; background: var(--yellow); color: var(--night);
+		font-size: 1.1rem; vertical-align: 0.15em;
+	}
+
+	/* ---------- Stickers + boutons ---------- */
+	.sticker {
+		display: inline-block; padding: 0.25rem 0.85rem 0.15rem; border-radius: 0.6rem;
+		font-family: var(--hand); font-size: 1.25rem; line-height: 1.2;
+		transform: rotate(-3deg); box-shadow: 0 4px 0 rgb(0 0 0 / 0.25);
+	}
+	.sticker--yellow { background: var(--yellow); color: var(--night); }
+	.sticker--pink { background: var(--pink); color: var(--night); }
+	.sticker--note { background: var(--text); color: var(--night); transform: rotate(3deg); }
+
+	.btn {
+		display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+		min-height: 3rem; padding: 0.7rem 1.4rem; border-radius: 999px;
+		font-family: var(--display); font-weight: 800; font-size: 1.1rem; line-height: 1.1;
+		text-decoration: none; color: var(--night);
+		box-shadow: 0 5px 0 rgb(0 0 0 / 0.35);
+		transition: transform 0.15s ease, box-shadow 0.15s ease;
+	}
+	.btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 rgb(0 0 0 / 0.35); }
+	.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgb(0 0 0 / 0.35); }
+	.btn--pink { background: var(--pink); }
+	.btn--yellow { background: var(--yellow); }
+	.btn--lg { min-height: 3.6rem; padding: 0.9rem 1.9rem; font-size: clamp(1.15rem, 3.4vw, 1.4rem); }
+	.btn--sm { min-height: 2.75rem; padding: 0.5rem 1rem; font-size: 1rem; }
+
+	/* ---------- Barre du haut ---------- */
+	.top {
+		position: sticky; top: 0; z-index: 50;
+		display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+		padding: 0.5rem max(1rem, (100% - 72rem) / 2);
+		background: rgb(28 8 41 / 0.88); backdrop-filter: blur(10px);
+		border-bottom: 1px solid rgb(255 255 255 / 0.08);
+	}
+	.top-logo { display: block; min-height: 44px; display: grid; place-items: center; }
+	.top-logo img { width: 6.5rem; height: auto; }
+	.top-nav { display: none; gap: 0.25rem; }
+	.top-nav a {
+		display: inline-grid; place-items: center; min-height: 44px; padding: 0 0.8rem; border-radius: 999px;
+		color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.92rem;
+	}
+	.top-nav a:hover { color: var(--text); background: rgb(255 255 255 / 0.08); }
+
+	/* ---------- Hero ---------- */
+	.hero {
+		position: relative; overflow: hidden;
+		display: grid; gap: 2rem;
+		padding: 2rem max(1rem, (100% - 72rem) / 2) 3rem;
+		background:
+			radial-gradient(circle at 85% 20%, rgb(255 90 168 / 0.35), transparent 45%),
+			radial-gradient(circle at 10% 90%, rgb(255 210 63 / 0.18), transparent 40%),
+			linear-gradient(180deg, #2a0d3f, var(--night));
+	}
+	/* Autocollant du hero : hauteur fixe, le swap de Caveat Brush ne déplace rien en dessous. */
+	.hero-copy > .sticker { display: inline-flex; align-items: center; height: 2.2rem; padding-block: 0; line-height: 1; white-space: nowrap; }
+	.hero h1 { margin-top: 1rem; font-size: clamp(2.4rem, 9.5vw, 3.9rem); line-height: 1; }
+	.nowrap { white-space: nowrap; }
+	.hl { color: var(--pink-ink); }
+	.hl--yellow { color: var(--yellow); }
+	.hero-promise { margin-top: 1.25rem; max-width: 34rem; font-size: clamp(1.05rem, 2.6vw, 1.25rem); color: var(--muted); }
+	.hero-cta { margin-top: 1.75rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+	.link-quiet {
+		display: inline-grid; place-items: center; min-height: 44px;
+		color: var(--text); font-weight: 600; text-underline-offset: 0.25em;
+	}
+
+	.phone { position: relative; justify-self: center; width: min(78vw, 20rem); margin: 0; }
+	.phone-screen {
+		position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden;
+		border: 6px solid var(--text); border-radius: 2.25rem;
+		background: var(--surface);
+		box-shadow: 14px 14px 0 var(--pink), 0 30px 60px -20px rgb(0 0 0 / 0.6);
+		transform: rotate(2deg);
+		color: var(--text); text-decoration: none;
+		transition: transform 0.25s ease;
+	}
+	.phone-screen:hover { transform: rotate(0deg) scale(1.02); }
+	/* La carte réserve sa taille (largeur fixe + aspect-ratio) ; l'image est sortie du flux pour ne jamais l'étirer. */
+	.phone-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+	.play {
+		position: absolute; inset: 0; margin: auto; width: 4.5rem; height: 4.5rem;
+		display: grid; place-items: center; border-radius: 999px;
+		background: var(--yellow); color: var(--night);
+		box-shadow: 0 6px 0 rgb(0 0 0 / 0.3);
+		transition: transform 0.2s ease;
+	}
+	.phone-screen:hover .play, .phone-screen:focus-visible .play,
+	.prize-video:hover .play, .prize-video:focus-visible .play { transform: scale(1.1); }
+	.phone-label {
+		position: absolute; inset: auto 0 0 0; padding: 0.6rem 1rem;
+		background: rgb(28 8 41 / 0.82); font-weight: 700; text-align: center;
+	}
+	.phone figcaption { position: absolute; top: -1rem; left: -1.25rem; }
+
+	.hero-stats {
+		list-style: none; padding: 0;
+		display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;
+	}
+	.hero-stats li {
+		padding: 0.85rem 1rem; border-radius: 1rem;
+		background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.12);
+	}
+	.hero-stats strong { display: block; font-family: var(--display); font-size: 1.2rem; line-height: 1.1; color: var(--yellow); }
+	.hero-stats span { display: block; margin-top: 0.25rem; font-size: 0.8rem; line-height: 1.35; color: var(--muted); }
+
+	/* ---------- La boîte ---------- */
+	.box-section { padding: 4.5rem 0; background: var(--surface); }
+	.box {
+		margin-top: 2.5rem; padding: 0.75rem; border-radius: 2rem;
+		background: var(--pink);
+		box-shadow: 0 12px 0 #b8306f, 0 40px 80px -30px rgb(0 0 0 / 0.6);
+	}
+	.box-lid { position: relative; border-radius: 1.5rem; overflow: hidden; }
+	.box-lid img { width: 100%; height: auto; }
+	.box-grid { list-style: none; padding: 0; margin-top: 0.75rem; display: grid; gap: 0.75rem; }
+	.compartment {
+		display: grid; gap: 1rem; padding: 1rem; border-radius: 1.25rem;
+		background: var(--night);
+	}
+	.compartment img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 0.9rem; }
+	.compartment h3 { font-size: 1.4rem; }
+	.compartment p { margin-top: 0.5rem; color: var(--muted); font-size: 0.95rem; }
+	.box-facts {
+		list-style: none; padding: 0; margin-top: 0.75rem;
+		display: grid; gap: 0.5rem; color: var(--night);
+	}
+	.box-facts li { padding: 0.7rem 1rem; border-radius: 1rem; background: rgb(255 255 255 / 0.35); font-weight: 600; }
+	.box-facts strong { font-family: var(--display); font-size: 1.3rem; font-weight: 800; }
+	.box-more { padding: 0.75rem 1rem 0.5rem; font-weight: 800; }
+	/* Bascule famille / classe : boutons radio, la case cochée masque l'autre offre.
+	   Sans :has() (navigateurs anciens), les deux offres restent visibles l'une sous l'autre. */
+	.offer-head { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+	.offer-toggle {
+		display: inline-flex; margin: 0; padding: 0.25rem; border: 2px solid rgb(255 255 255 / 0.2); border-radius: 999px;
+		background: var(--night);
+	}
+	.offer-toggle label { position: relative; }
+	.offer-toggle input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+	.offer-toggle label span {
+		display: inline-grid; place-items: center; min-height: 44px; padding: 0.35rem 1.1rem; border-radius: 999px;
+		color: var(--muted); font-weight: 700; font-size: 0.95rem; line-height: 1.15; text-align: center;
+		transition: background 0.15s ease, color 0.15s ease;
+	}
+	/* Fréquence d'envoi (« chaque mois » / « chaque année ») : ex-autocollant de la boîte, déplacé ici (2026-12-03). */
+	.offer-toggle small { font-size: 0.75rem; font-weight: 600; }
+	.offer-toggle input:checked + span { background: var(--yellow); color: var(--night); }
+	.offer-toggle input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 2px; }
+	.offer-head + .box { margin-top: 1.25rem; }
+	.box-section:has(input[value='famille']:checked) .offer--classe,
+	.box-section:has(input[value='classe']:checked) .offer--famille { display: none; }
+	.box-more a { color: var(--night); text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+
+	/* ---------- Pourquoi maintenant (clair) ---------- */
+	.why { padding: 4.5rem 0; background: var(--cream); color: var(--night); }
+	.why-list { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 1rem; }
+	.why-list li { display: flex; gap: 1rem; align-items: flex-start; font-size: 1.15rem; font-weight: 600; }
+	.why-num {
+		flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 1rem;
+		background: var(--night); color: var(--yellow); font-family: var(--display); font-size: 1.6rem; font-weight: 800;
+		transform: rotate(-4deg);
+	}
+	.why-list p { padding-top: 0.55rem; }
+	.impact {
+		margin: 2.5rem 0 0; padding: 1.5rem 1.75rem; border-radius: var(--radius);
+		background: var(--night); color: var(--text);
+		font-family: var(--display); font-size: clamp(1.35rem, 3.5vw, 1.9rem); font-weight: 700; line-height: 1.2;
+		box-shadow: 10px 10px 0 var(--yellow);
+	}
+	.impact footer { margin-top: 1rem; font-family: var(--body); font-size: 0.85rem; font-weight: 500; color: var(--muted); }
+	.impact a { color: inherit; }
+	.cause { margin-top: 2rem; max-width: 46rem; font-weight: 500; color: var(--ink-soft); }
+	.cause .sticker { margin-right: 0.5rem; }
+	.why .more-links a { color: var(--plum); }
+
+	/* ---------- Méthode ---------- */
+	.method { padding: 4.5rem 0; }
+	.pillars { list-style: none; padding: 0; margin-top: 2.5rem; display: grid; gap: 1.25rem; }
+	.pillar {
+		position: relative; padding: 1.5rem; border-radius: var(--radius);
+		background: var(--surface); border: 1px solid rgb(255 255 255 / 0.1);
+	}
+	.pillar-sketch { width: 7rem; height: auto; margin-bottom: 0.75rem; }
+	.pillar p { margin-top: 0.6rem; color: var(--muted); font-size: 0.95rem; }
+	.pillar .cite { font-size: 0.8rem; }
+	.pillar .cite a { color: var(--text); }
+
+	/* ---------- Preuves ---------- */
+	.proof { padding: 4.5rem 0; background: linear-gradient(180deg, var(--night), #12051c); }
+	.proof-grid { margin-top: 2.5rem; display: grid; gap: 1.5rem; }
+	.proof-stats { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+	.proof-stats li { padding: 1.25rem 1.5rem; border-radius: var(--radius); background: var(--yellow); color: var(--night); }
+	.proof-stats li:nth-child(2n) { background: var(--pink); }
+	.proof-stats strong { display: block; font-family: var(--display); font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; line-height: 1; }
+	.proof-stats span { display: block; margin-top: 0.35rem; font-weight: 600; font-size: 0.95rem; }
+	.prize { margin: 0; }
+	.prize-video {
+		position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden;
+		border: 4px solid var(--text); border-radius: var(--radius);
+	}
+	.prize-video img { width: 100%; height: 100%; object-fit: cover; }
+	.prize figcaption { margin-top: 0.75rem; font-size: 0.92rem; color: var(--muted); }
+	.prize figcaption strong { color: var(--text); }
+	.partners-title { margin-top: 3.5rem; }
+
+	/* ---------- Équipe ---------- */
+	.team { padding: 4.5rem 0; background: var(--surface); }
+	/* Lignes centrées d'une même longueur, comme les logos (src/components/Partners.astro) :
+	   2, 3, 4 par ligne selon la largeur, puis deux lignes (--half = moitié de l'équipe, arrondie au-dessus). */
+	.team-grid {
+		--cols: 2;
+		list-style: none; padding: 0; margin-top: 2.5rem;
+		display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem 1rem;
+		text-align: center;
+	}
+	@media (min-width: 36rem) { .team-grid { --cols: 3; } }
+	@media (min-width: 48rem) { .team-grid { --cols: 4; } }
+	@media (min-width: 60rem) { .team-grid { --cols: var(--half); } }
+	.team-grid > li { flex: 0 0 calc((100% - (var(--cols) - 1) * 1rem) / var(--cols)); }
+	.team-photo {
+		width: 6.5rem; height: 6.5rem; margin: 0 auto; border-radius: 999px; object-fit: cover;
+		border: 4px solid var(--yellow);
+	}
+	.team-grid li:nth-child(3n + 2) .team-photo { border-color: var(--pink); }
+	.team-grid li:nth-child(3n) .team-photo { border-color: var(--text); }
+	.team-name { margin-top: 0.6rem; font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
+	.team-role { margin-top: 0.15rem; font-size: 0.8rem; line-height: 1.3; color: var(--muted); }
+
+	/* ---------- Témoignages (clair) : deux cadres en attente des témoignages ---------- */
+	.testimonials { padding: 4.5rem 0; background: var(--cream); color: var(--night); }
+	.testimonials-grid { margin-top: 2rem; display: grid; gap: 1.25rem; }
+	.testimonial {
+		display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;
+		margin: 0; padding: 2rem 1.5rem; border-radius: 2rem;
+	}
+	.testimonial blockquote { margin: 0; font-size: 1.05rem; font-weight: 500; line-height: 1.55; }
+	.testimonial blockquote p::before { content: '« '; }
+	.testimonial blockquote p::after { content: ' »'; }
+	.testimonial figcaption { font-size: 0.95rem; }
+	.testimonial strong { font-family: var(--display); font-size: 1.2rem; font-weight: 800; }
+	.testimonial--yellow { background: var(--yellow); color: var(--night); }
+	.testimonial--plum { background: var(--surface-2); border: 2px solid var(--pink); color: var(--text); }
+
+	/* ---------- Journal ---------- */
+	.journal { padding: 4.5rem 0; }
+	.posts { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 1rem; }
+	.posts a {
+		display: flex; flex-direction: column; gap: 0.75rem; height: 100%; padding: 1.5rem;
+		border-radius: var(--radius); background: var(--surface); border: 1px solid rgb(255 255 255 / 0.1);
+		color: var(--text); text-decoration: none; transition: transform 0.2s ease, border-color 0.2s ease;
+	}
+	.posts a:hover { transform: translateY(-4px); border-color: var(--pink); }
+	.posts h3 { font-size: 1.25rem; flex: 1; }
+	.post-tag { align-self: flex-start; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--pink); color: var(--night); font-size: 0.78rem; font-weight: 700; }
+	.post-more { color: var(--yellow); font-weight: 700; }
+
+	/* ---------- CTA final ---------- */
+	.final {
+		padding: 4.5rem 0;
+		background: radial-gradient(circle at 20% 50%, rgb(255 210 63 / 0.25), transparent 50%), var(--pink);
+		color: var(--night);
+	}
+	.final-inner { display: grid; gap: 1.5rem; justify-items: center; text-align: center; }
+	.final-doudou { width: 11rem; height: auto; }
+	.final-sub { margin: 1rem auto 1.75rem; max-width: 34rem; font-weight: 600; font-size: 1.1rem; }
+	.final .btn { box-shadow: 0 5px 0 var(--night); }
+
+	/* ---------- Pied de page ---------- */
+	.foot { padding: 3rem 0 2rem; background: #12051c; color: var(--muted); font-size: 0.9rem; }
+	.foot-inner { display: grid; gap: 1.5rem; justify-items: center; text-align: center; }
+	.foot-logo img { width: 8rem; height: auto; }
+	.foot-nav, .foot-socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 0.5rem; }
+	.foot a { color: var(--text); }
+	.foot-nav a, .foot-socials a { display: inline-grid; place-items: center; min-height: 44px; padding: 0 0.5rem; }
+
+	/* ---------- ≥ 40rem ---------- */
+	@media (min-width: 40rem) {
+		.hero-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+		.box { padding: 1rem; }
+		.box-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.box-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		.proof-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.posts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		.final-inner { grid-template-columns: auto 1fr; text-align: left; justify-items: start; }
+		.final-sub { margin-left: 0; }
+	}
+
+	/* ---------- ≥ 60rem : affiche à deux colonnes ---------- */
+	@media (min-width: 60rem) {
+		.top-nav { display: flex; }
+		.top-logo img { width: 7.5rem; }
+		.hero {
+			grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+			grid-template-areas: 'copy phone' 'stats stats';
+			align-items: center; column-gap: 3rem;
+			padding-top: 3.5rem; padding-bottom: 4rem;
+		}
+		.hero-copy { grid-area: copy; }
+		.phone { grid-area: phone; width: min(100%, 22rem); }
+		.hero-stats { grid-area: stats; margin-top: 1rem; }
+		.pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		.proof-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+		.testimonials-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.testimonial { padding: 2.5rem; }
+		.compartment { grid-template-columns: 11rem 1fr; align-items: start; }
+		.compartment img { aspect-ratio: 1; }
+	}
+	@media (min-width: 72rem) {
+		.box-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+
+	@media (max-width: 22rem) {
+		.top .btn--sm { padding-inline: 0.75rem; font-size: 0.9rem; }
+		.top-logo img { width: 5.25rem; }
+	}
+</style>

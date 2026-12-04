@@ -2,7 +2,7 @@
 
 > Ki-tämi est le premier jeu narratif multi-support qui renforce les compétences humaines (compétences psychosociales, CPS) des enfants de 4 à 10 ans, en les éveillant à l'anglais. Il réunit un jeu vidéo, un jeu de société, un livret pour l'adulte et une application compagnon. Il est conçu par le studio Piki & Co (Strasbourg), issu de la valorisation de recherches menées avec le CNRS et l'Université de Strasbourg.
 
-<!-- PROPOSITION (branche de refonte, à valider) : faits repris de src/propositions/shared/facts.ts. -->
+<!-- Branche de refonte, à valider : faits repris de src/data/facts.ts. -->
 
 Faits clés :
 
@@ -14,9 +14,7 @@ Faits clés :
 
 ## Comprendre
 
-- [Les compétences psychosociales (CPS)](https://ki-tami.com/cps/): définition, trois familles de compétences, sources Santé publique France.
-- [Notre approche](https://ki-tami.com/approche/): les trois piliers (langues, jeu, numérique au service du lien) et les recommandations sur les écrans.
-- [Le jeu](https://ki-tami.com/lejeu/): jeu vidéo, accompagnement de l'adulte, jeu de société.
+- [Questions fréquentes](https://ki-tami.com/faq/): le jeu (trois composants : jeu vidéo, guide de l'adulte, jeux de société), la campagne, les écrans, les compétences psychosociales (CPS), la méthode et la recherche, Piki & Co.
 
 ## Le blog
 

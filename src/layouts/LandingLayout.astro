@@ -1,0 +1,25 @@
+---
+/**
+ * Home page layout (one-page site, 2026-12-03): the site's <head> (SiteHead: SEO, structured data,
+ * consent, Google Tag Manager) around a page that brings its own header, footer and styles
+ * (src/components/landing/Landing.astro, ex-proposition 2). Kitami.css is not loaded here.
+ */
+import SiteHead from '../components/SiteHead.astro';
+import type { Props as SiteHeadProps } from '../components/SiteHead.astro';
+import GtmNoscript from '../components/GtmNoscript.astro';
+import '@styles/landing-base.css';
+
+type Props = SiteHeadProps;
+---
+<!doctype html>
+<html lang="fr" style="color-scheme: dark">
+	<head>
+		<SiteHead {...Astro.props} />
+		<slot name="head" />
+	</head>
+	<body>
+		<GtmNoscript />
+		<a class="skip-link" href="#contenu">Aller au contenu</a>
+		<slot />
+	</body>
+</html>

@@ -28,41 +28,45 @@ import KitamiLayout from '@/layouts/KitamiLayout.astro';
       #sib-container {
         max-width: 36rem;
         margin: 0 auto;
-        background: rgba(255,255,255,0.08);
-        border-radius: 1rem;
+        background: var(--surface);
+        border: 1px solid rgb(255 255 255 / 0.12);
+        border-radius: var(--radius);
         padding: 2rem;
       }
       #form-title h1 {
         font-family: var(--font-display);
-        font-weight: 400;
-        line-height: 1.6;
-        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.1;
+        font-size: 2.25rem;
         color: var(--white);
         text-align: center;
         margin-bottom: 1rem;
       }
       .explicative-text p {
-        color: rgba(255,255,255,0.8);
+        color: var(--muted);
         text-align: center;
         margin-bottom: 1.5rem;
         line-height: 1.6;
       }
       .sib-form-block label { color: var(--white); }
+      /* Bouton pilule rose à ombre portée (proposition 2, .btn--pink) */
       #sib-form button[type="submit"] {
-        background: var(--dark-yellow);
-        color: #1E1040;
+        background: var(--pink);
+        color: var(--night);
         font-family: var(--font-display);
-        font-size: 1.4rem;
-        font-weight: 600;
+        font-size: 1.3rem;
+        font-weight: 800;
+        min-height: 3.25rem;
         padding: 0.75rem 2rem;
         border: none;
-        border-radius: 0.5rem;
+        border-radius: 999px;
         cursor: pointer;
         width: 100%;
-        margin-top: 0.5rem;
-        transition: background 0.2s;
+        margin-top: 0.75rem;
+        box-shadow: 0 5px 0 rgb(0 0 0 / 0.35);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
       }
-      #sib-form button[type="submit"]:hover { background: var(--light-yellow); }
+      #sib-form button[type="submit"]:hover { transform: translateY(-2px); box-shadow: 0 7px 0 rgb(0 0 0 / 0.35); }
     </style>
   </Fragment>
 
@@ -213,9 +217,3 @@ import KitamiLayout from '@/layouts/KitamiLayout.astro';
   <script src="https://sibforms.com/forms/end-form/build/main.js" is:inline></script>
 <script src="https://www.google.com/recaptcha/api.js?render=6LfDOhQsAAAAAP1op3mXkpeQaln-uQ0ucAESOmXG&hl=fr" async defer is:inline></script>
 </KitamiLayout>
-<style>
-	.section--tinted {
-		background: linear-gradient(to bottom, var(--kitami-bg-start), var(--kitami-bg-end)) !important;
-		color: var(--white) !important;
-	}
-</style>

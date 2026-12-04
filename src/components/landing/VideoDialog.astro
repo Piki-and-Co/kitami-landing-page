@@ -1,0 +1,93 @@
+---
+/**
+ * Lecteur vidéo en pop-in, repris de src/pages/index.astro (même comportement : <dialog> natif,
+ * src posé au clic seulement, rien n'est téléchargé avant, lecture avec le son, pause à la fermeture).
+ *
+ * Un seul <VideoDialog /> par page. Déclencheurs : n'importe quel lien vers le MP4 portant
+ * data-video-trigger (sans JS, le navigateur ouvre le fichier) :
+ *
+ *   <a href={v.src} data-video-trigger data-video-label={v.label}
+ *      data-video-poster={posterUrl} data-video-width={v.width} data-video-height={v.height}>…</a>
+ *
+ * Habillage par variables CSS posées sur un ancêtre (ou :root) :
+ *   --vd-border (4px solid #fff) · --vd-radius (1.5rem) · --vd-backdrop (rgb(20 0 30 / .85))
+ *   --vd-shadow (none) · --vd-close-bg (rgb(20 0 30 / .75)) · --vd-close-fg (#fff) · --vd-focus (#ffd84d)
+ */
+// Affiche optimisée pour data-video-poster : `posterUrl(i)` dans src/lib/media.ts.
+---
+<dialog class="vd" aria-label="Vidéo">
+	<button type="button" class="vd-close" aria-label="Fermer la vidéo">
+		<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+	</button>
+	<video controls playsinline preload="none"></video>
+</dialog>
+
+<script>
+	const dialog = document.querySelector<HTMLDialogElement>('dialog.vd');
+	const player = dialog?.querySelector<HTMLVideoElement>('video');
+	if (dialog && player) {
+		const setRatio = (w: number, h: number) => {
+			if (w > 0 && h > 0) player.style.setProperty('--video-ratio', `${w} / ${h}`);
+			else player.style.removeProperty('--video-ratio');
+		};
+		player.addEventListener('loadedmetadata', () => {
+			if (player.videoWidth && player.videoHeight) setRatio(player.videoWidth, player.videoHeight);
+		});
+		document.querySelectorAll<HTMLAnchorElement>('a[data-video-trigger]').forEach((trigger) => {
+			trigger.setAttribute('aria-haspopup', 'dialog');
+			trigger.addEventListener('click', (e) => {
+				e.preventDefault();
+				const { videoLabel, videoPoster, videoWidth, videoHeight } = trigger.dataset;
+				if (player.getAttribute('src') !== trigger.getAttribute('href')) {
+					player.src = trigger.getAttribute('href') ?? '';
+					player.poster = videoPoster ?? '';
+					setRatio(Number(videoWidth), Number(videoHeight));
+				}
+				dialog.setAttribute('aria-label', videoLabel ?? 'Vidéo');
+				dialog.showModal();
+				player.play().catch(() => {});
+			});
+		});
+		dialog.querySelector('.vd-close')?.addEventListener('click', () => dialog.close());
+		dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+		dialog.addEventListener('close', () => player.pause());
+	}
+</script>
+
+<style>
+	.vd {
+		padding: 0;
+		overflow: hidden;
+		max-width: 90vw;
+		max-height: 90dvh;
+		border: var(--vd-border, 4px solid #fff);
+		border-radius: var(--vd-radius, 1.5rem);
+		background: #000;
+		box-shadow: var(--vd-shadow, none);
+	}
+	.vd::backdrop { background: var(--vd-backdrop, rgb(20 0 30 / 0.85)); }
+	.vd video {
+		--video-max-h: min(85dvh, 50rem);
+		display: block;
+		aspect-ratio: var(--video-ratio, 16 / 9);
+		width: min(calc(90vw - 8px), calc(var(--video-max-h) * var(--video-ratio, 16 / 9)));
+		height: auto;
+	}
+	.vd-close {
+		position: absolute;
+		top: 0.5rem;
+		right: 0.5rem;
+		z-index: 1;
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		border: 0;
+		border-radius: 999px;
+		background: var(--vd-close-bg, rgb(20 0 30 / 0.75));
+		color: var(--vd-close-fg, #fff);
+		cursor: pointer;
+	}
+	.vd-close:focus-visible { outline: 3px solid var(--vd-focus, #ffd84d); outline-offset: 2px; }
+	:global(html:has(dialog.vd[open])) { overflow: hidden; }
+</style>
