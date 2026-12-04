@@ -44,3 +44,10 @@ tarteaucitron.init({
 });
 
 // Services futurs possibles à ajouter ci-dessous comme Google Analytics / Facebook Pixel / etc.
+// Google Consent Mode v2: each choice in the banner sends gtag('consent', 'update', …)
+(tarteaucitron.job = tarteaucitron.job || []).push(
+    'gcmanalyticsstorage', // analytics_storage (Analytics)
+    'gcmadstorage',        // ad_storage (Ads)
+    'gcmadsuserdata',      // ad_user_data
+    'gcmpersonalization'   // ad_personalization
+);
