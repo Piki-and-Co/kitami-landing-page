@@ -12,3 +12,4 @@ dist/
 /public/vendor/
 .env.preview
 /scripts
+/docs/actions-obligatoires.md
