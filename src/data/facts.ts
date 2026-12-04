@@ -213,7 +213,7 @@ export const art = {
 export const testimonials = [
 	{ name: 'Camille', role: 'maman',
 	  quote: "Ce que j'aime dans Ki-tämi c'est que c'est un jeu qui va permettre de développer les compétences psychosociales de mon enfant et c'est ce que je recherche en premier lieu dans un jeu pour ma petite fille. Pour moi, ça a un vrai sens qu'un jeu puisse développer des compétences qui vont servir à ma fille lorsqu'elle va grandir. Parce que je veux que ma fille elle soit heureuse dans la vie ; et je pense que l'acquisition des compétences psychosociales est indispensable pour être heureux dans la vie." },
-	{ name: 'Mégane', role: 'tante',
+	{ name: 'Mégane', role: 'tata',
 	  quote: 'J\'ai pu faire tester le jeu à ma nièce de 5 ans, elle est allée jusqu\'au bout, elle a beaucoup aimé. Elle me répète "J\'aime beaucoup ce jeu, il est super trop génial !" Elle lui met un bon 5 étoiles et a trouvé ça même trop court.' },
 ] as const;
 
