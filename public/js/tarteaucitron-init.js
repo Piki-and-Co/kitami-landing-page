@@ -39,7 +39,8 @@ tarteaucitron.init({
   "mandatory":         true,                    /* Afficher la catégorie "cookies nécessaires" */
   "mandatoryCta":      true,
 
-  /* Conservation du consentement : 6 mois (182 jours) */
+  /* Conservation du consentement : 6 mois (182 jours). "cookieExpire" n'est pas lu par
+     tarteaucitron 1.37 : la durée est fixée par tarteaucitronForceExpire (src/components/SiteHead.astro). */
   "cookieExpire":      182
 });
 
@@ -48,6 +49,6 @@ tarteaucitron.init({
 (tarteaucitron.job = tarteaucitron.job || []).push(
     'gcmanalyticsstorage', // analytics_storage (Analytics)
     'gcmadstorage',        // ad_storage (Ads)
-    'gcmadsuserdata',      // ad_user_data
-    'gcmpersonalization'   // ad_personalization
+    'gcmadsuserdata',      // ad_user_data and ad_personalization
+    'gcmpersonalization'   // personalization_storage (not an ads signal)
 );
