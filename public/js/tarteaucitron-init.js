@@ -48,6 +48,6 @@ tarteaucitron.init({
 (tarteaucitron.job = tarteaucitron.job || []).push(
     'gcmanalyticsstorage', // analytics_storage (Analytics)
     'gcmadstorage',        // ad_storage (Ads)
-    'gcmadsuserdata',      // ad_user_data
-    'gcmpersonalization'   // ad_personalization
+    'gcmadsuserdata',      // ad_user_data and ad_personalization
+    'gcmpersonalization'   // personalization_storage (not an ads signal)
 );

@@ -119,6 +119,32 @@ const structuredData = JSON.stringify(siteGraph({
 <script src="/js/tarteaucitron-init.js" is:inline></script>
 
 <script is:inline>
+	// Returning visitors: apply the choices stored by tarteaucitron BEFORE Google Tag Manager loads.
+	// tarteaucitron only sends its consent updates on the window "load" event, well after GTM's
+	// tags have fired (wait_for_update is 500 ms), so without this every page view counted as "denied".
+	// Cookie format (tarteaucitron 1.37): "tarteaucitron=!service=true!other=false…".
+	// Service → consent types, as each service's js() sets them in tarteaucitron.services.min.js.
+	(function () {
+		var match = document.cookie.match(/(?:^|;\s*)tarteaucitron=([^;]*)/);
+		if (!match) return;
+		var types = {
+			gcmanalyticsstorage: ['analytics_storage'],
+			gcmadstorage: ['ad_storage'],
+			gcmadsuserdata: ['ad_user_data', 'ad_personalization'],
+			gcmpersonalization: ['personalization_storage']
+		};
+		var update = {};
+		var granted = false;
+		for (var service in types) {
+			if (match[1].indexOf('!' + service + '=true') === -1) continue;
+			for (var i = 0; i < types[service].length; i++) update[types[service][i]] = 'granted';
+			granted = true;
+		}
+		if (granted) gtag('consent', 'update', update);
+	})();
+</script>
+
+<script is:inline>
 	(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push(
 		{'gtm.start': new Date().getTime(),event:'gtm.js'});
 		var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})
