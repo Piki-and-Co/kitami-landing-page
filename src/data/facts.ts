@@ -80,14 +80,7 @@ export const links = {
 	studio: '/piki-and-co/',
 	blog: '/blog/',
 	legal: { mentions: '/legal/mention', privacy: '/legal/privacy', cookies: '/legal/cookies' },
-	// KitamiLayout.astro, pied de page :
-	socials: [
-		{ name: 'LinkedIn', href: 'https://www.linkedin.com/company/piki-and-co' },
-		{ name: 'TikTok', href: 'https://www.tiktok.com/@piki.and.co' },
-		{ name: 'Instagram', href: 'https://www.instagram.com/piki.and.co/' },
-		{ name: 'Facebook', href: 'https://www.facebook.com/61588273838732' },
-		{ name: 'YouTube', href: 'https://www.youtube.com/@PikiAndCo' },
-	],
+	// Réseaux sociaux : src/data/socials.ts (pied de page de toutes les pages, données structurées).
 } as const;
 
 /* ------------------------------------------------------------------ Preuves */

@@ -447,20 +447,6 @@ strong {
 	color: var(--text);
 }
 
-/* Icônes réseaux : pas de soulignement sous l'espace qui suit chaque image */
-.footer-socials {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 0.5rem;
-}
-.footer-socials a {
-	display: inline-flex;
-	text-decoration: none;
-	border-radius: 999px;
-	transition: transform 0.15s ease;
-}
-.footer-socials a:hover { transform: translateY(-2px); }
 
 @media (prefers-reduced-motion: reduce) {
 	html { scroll-behavior: auto; }

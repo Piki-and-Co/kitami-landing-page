@@ -1,0 +1,43 @@
+---
+/**
+ * Social media icon links, used in both footers: KitamiLayout (all pages but the home page) and
+ * the home page (src/components/landing/Landing.astro). The list lives in src/data/socials.ts.
+ * Styles are scoped here because the home page does not load Kitami.css.
+ */
+import { Image } from 'astro:assets';
+import { socials } from '@/data/socials';
+---
+<nav class="socials" aria-label="Réseaux sociaux">
+	{socials.map((social) => (
+		<a href={social.href} target="_blank" rel="noopener noreferrer">
+			<Image src={social.icon} alt={social.name} width={48} height={48} format="webp" />
+		</a>
+	))}
+</nav>
+<style>
+	.socials {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+	}
+
+	.socials a {
+		display: inline-flex;
+		text-decoration: none;
+		border-radius: 999px;
+		transition: transform 0.15s ease;
+	}
+
+	.socials a:hover {
+		transform: translateY(-2px);
+	}
+
+	.socials img {
+		display: block;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.socials a { transition: none; }
+	}
+</style>

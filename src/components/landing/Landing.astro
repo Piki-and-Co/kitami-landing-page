@@ -15,6 +15,7 @@ import { getCollection } from 'astro:content';
 import VideoDialog from './VideoDialog.astro';
 import Faq from '@/components/Faq.astro';
 import Partners from '@/components/Partners.astro';
+import SocialLinks from '@/components/SocialLinks.astro';
 import {
 brand, links, stats, supports, supportsEN, gameFacts, reasons, pillars, cpsImpact, testimonials,
 	videos, art, team,
@@ -306,9 +307,7 @@ const offers = [
 			<a href={links.studio}>Le studio</a>
 			<a href={links.blog}>Le journal</a>
 		</nav>
-		<nav aria-label="Réseaux sociaux" class="foot-socials">
-			{links.socials.map((s) => <a href={s.href} rel="noopener" target="_blank">{s.name}</a>)}
-		</nav>
+		<SocialLinks />
 		<p class="foot-legal">
 			© {year} Piki&nbsp;&amp;&nbsp;Co ·
 			<a href={links.legal.mentions}>Mentions légales</a> ·
@@ -677,9 +676,9 @@ const offers = [
 	.foot { padding: 3rem 0 2rem; background: #12051c; color: var(--muted); font-size: 0.9rem; }
 	.foot-inner { display: grid; gap: 1.5rem; justify-items: center; text-align: center; }
 	.foot-logo img { width: 8rem; height: auto; }
-	.foot-nav, .foot-socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 0.5rem; }
+	.foot-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 0.5rem; }
 	.foot a { color: var(--text); }
-	.foot-nav a, .foot-socials a { display: inline-grid; place-items: center; min-height: 44px; padding: 0 0.5rem; }
+	.foot-nav a { display: inline-grid; place-items: center; min-height: 44px; padding: 0 0.5rem; }
 
 	/* ---------- ≥ 40rem ---------- */
 	@media (min-width: 40rem) {

@@ -8,6 +8,8 @@
  * Only facts the site itself states belong here. Sources are noted next to each value.
  */
 
+import { socials } from '@/data/socials';
+
 export const SITE = 'https://ki-tami.com/';
 
 export const ids = {
@@ -21,14 +23,8 @@ export const ids = {
 /** Accepted spellings besides the canonical "Ki-tämi" (accents and hyphens get lost in URLs and typing). */
 const brandAlternateNames = ['Ki-tami', 'Kitami'];
 
-/** Piki & Co's accounts, as linked from the site footer (KitamiLayout.astro). */
-export const socialProfiles = [
-  'https://www.linkedin.com/company/piki-and-co',
-  'https://www.tiktok.com/@piki.and.co',
-  'https://www.instagram.com/piki.and.co/',
-  'https://www.facebook.com/61588273838732',
-  'https://www.youtube.com/@PikiAndCo',
-];
+/** Piki & Co's accounts, as linked from the footer of every page (src/data/socials.ts). */
+export const socialProfiles = socials.map((social) => social.href);
 
 export type PageType = 'WebPage' | 'AboutPage' | 'CollectionPage';
 

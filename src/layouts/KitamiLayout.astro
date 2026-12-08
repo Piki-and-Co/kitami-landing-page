@@ -8,12 +8,9 @@ import SiteHead from '../components/SiteHead.astro';
 import type { Props as SiteHeadProps } from '../components/SiteHead.astro';
 import GtmNoscript from '../components/GtmNoscript.astro';
 
+import SocialLinks from '../components/SocialLinks.astro';
+
 import logoImage from '@assets/logo.webp';
-import linkedin from '@assets/Social-Linkedin_White.webp';
-import instagram from '@assets/Social-Insta_White.webp';
-import tiktok from '@assets/Social-TikTok_White.webp';
-import youtube from '@assets/Social-Youtube_White.webp';
-import facebook from '@assets/Social-Facebook_White.webp';
 
 // Same props as the shared <head> (title, description, structured data…).
 type Props = SiteHeadProps;
@@ -56,23 +53,7 @@ type Props = SiteHeadProps;
 
 		<footer class="footer">
 			<p>&copy; {new Date().getFullYear()} Piki&nbsp;&amp;&nbsp;Co — Tous droits réservés</p>
-			<nav class="footer-socials" aria-label="Réseaux sociaux">
-				<a href="https://www.linkedin.com/company/piki-and-co" target="_blank" rel="noopener noreferrer">
-					<Image src={linkedin} alt="Linkedin company page Piki & Co" width={48} height={48} loading="eager" format="webp"/>
-				</a>
-				<a href="https://www.tiktok.com/@piki.and.co" target="_blank" rel="noopener noreferrer">
-					<Image src={tiktok} alt="TikTok profile Piki & Co" width={48} height={48} loading="eager" format="webp"/>
-				</a>	
-				<a href="https://www.instagram.com/piki.and.co/" target="_blank" rel="noopener noreferrer">
-					<Image src={instagram} alt="Instagram profile Piki & Co" width={48} height={48} loading="eager" format="webp"/>
-				</a>
-				<a href="https://www.facebook.com/61588273838732" target="_blank" rel="noopener noreferrer">
-					<Image src={facebook} alt="Facebook profile Piki & Co" width={48} height={48} loading="eager" format="webp"/>
-				</a>
-				<a href="https://www.youtube.com/@PikiAndCo" target="_blank" rel="noopener noreferrer">
-					<Image src={youtube} alt="Youtube chanel Piki & Co" width={48} height={48} loading="eager" format="webp"/>
-				</a>
-			</nav>
+			<SocialLinks />
 			<p><a href="/legal/mention/">Mentions légales</a> · <a href="/legal/privacy/">Politique de confidentialité</a> · <a href="/legal/cookies/">Cookies</a></p>
 		</footer>
 
